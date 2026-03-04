@@ -1,0 +1,268 @@
+/* ===== Settings Page ===== */
+.settings-page h1 {
+  margin-bottom: 24px;
+}
+
+/* ===== Settings Section ===== */
+.settings-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.settings-section h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ===== Settings Form ===== */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.settings-input {
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: var(--font-family);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  max-width: 400px;
+}
+
+.settings-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.settings-input:read-only {
+  background: #f8fafc;
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.settings-input:read-only:focus {
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.settings-input::placeholder {
+  color: #94a3b8;
+}
+
+/* ===== Settings Badges ===== */
+.settings-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: capitalize;
+}
+
+.settings-badge-google {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.settings-badge-github {
+  background: #f1f5f9;
+  color: var(--color-accent-dark);
+}
+
+.settings-badge-orcid {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+/* ===== Settings Buttons ===== */
+.settings-save-btn {
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  align-self: flex-start;
+}
+
+.settings-save-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.settings-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-test-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  align-self: flex-start;
+}
+
+.settings-test-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+}
+
+.settings-test-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== Zotero Status ===== */
+.zotero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.zotero-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.zotero-status-dot.connected {
+  background: #16a34a;
+}
+
+.zotero-status-dot.disconnected {
+  background: #94a3b8;
+}
+
+.zotero-link {
+  font-size: 12px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.zotero-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Settings Success/Error Messages ===== */
+.settings-success {
+  font-size: 13px;
+  color: #16a34a;
+  padding: 6px 10px;
+  background: #f0fdf4;
+  border-radius: 4px;
+}
+
+.settings-error {
+  font-size: 13px;
+  color: #dc2626;
+  padding: 6px 10px;
+  background: #fef2f2;
+  border-radius: 4px;
+}
+
+/* ===== My Feeds List ===== */
+.settings-feeds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-feed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+.settings-feed-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-feed-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.settings-feed-url {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  word-break: break-all;
+}
+
+.settings-unsubscribe-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.settings-unsubscribe-btn:hover {
+  color: #dc2626;
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.settings-unsubscribe-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-feeds-empty {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  padding: 8px 0;
+}

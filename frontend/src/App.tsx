@@ -5,15 +5,7 @@ import LoginPage from "./pages/LoginPage";
 import AllFeedPage from "./pages/AllFeedPage";
 import FeedPage from "./pages/FeedPage";
 import LabPage from "./pages/LabPage";
-
-// Placeholder page for now
-function SettingsPage() {
-  return (
-    <div>
-      <h1>Settings</h1>
-    </div>
-  );
-}
+import SettingsPage from "./pages/SettingsPage";
 
 export default function App() {
   return (
