@@ -50,7 +50,7 @@ def poll_all_feeds(self):
 
 def _poll_single_feed(db: Session, feed: Feed):
     """Fetch and parse a single feed, creating new Paper records."""
-    with httpx.Client(timeout=30.0) as client:
+    with httpx.Client(timeout=30.0, follow_redirects=True) as client:
         response = client.get(feed.url)
         response.raise_for_status()
 
