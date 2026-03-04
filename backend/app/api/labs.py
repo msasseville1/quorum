@@ -14,12 +14,14 @@ from app.schemas.labs import (
     LabRecommendationCreate,
     LabRecommendationResponse,
     LabResponse,
+    LabUpdate,
 )
 from app.services.labs import (
     add_lab_feed,
     create_invite,
     create_lab,
     create_recommendation,
+    delete_lab,
     delete_recommendation,
     get_lab,
     get_lab_members,
@@ -29,6 +31,7 @@ from app.services.labs import (
     redeem_invite,
     remove_lab_feed,
     remove_member,
+    update_lab,
     update_member_role,
 )
 
@@ -70,6 +73,29 @@ async def get_lab_endpoint(
     """Get a lab by ID."""
     lab = await get_lab(db, lab_id, current_user.id)
     return lab
+
+
+@router.patch("/{lab_id}", response_model=LabResponse)
+async def update_lab_endpoint(
+    lab_id: str,
+    body: LabUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update lab details (admin only)."""
+    lab = await update_lab(db, lab_id, current_user.id, body.name, body.description)
+    return lab
+
+
+@router.delete("/{lab_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_lab_endpoint(
+    lab_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a lab (admin only)."""
+    await delete_lab(db, lab_id, current_user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------------------

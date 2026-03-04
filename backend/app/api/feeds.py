@@ -9,13 +9,16 @@ from app.schemas.feeds import (
     FeedCreate,
     FeedListResponse,
     FeedResponse,
+    FeedUpdate,
     PaginatedPapersResponse,
 )
 from app.services.feeds import (
+    get_feed,
     list_feed_papers,
     list_user_feeds,
     subscribe,
     unsubscribe,
+    update_feed,
 )
 from app.services.opml import generate_opml, parse_opml
 
@@ -92,6 +95,31 @@ async def export_opml(
         media_type="application/xml",
         headers={"Content-Disposition": "attachment; filename=scholarfeed-subscriptions.opml"},
     )
+
+
+@router.get("/{feed_id}", response_model=FeedResponse)
+async def get_feed_endpoint(
+    feed_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a single feed by ID."""
+    feed = await get_feed(db, current_user.id, feed_id)
+    return feed
+
+
+@router.patch("/{feed_id}", response_model=FeedResponse)
+async def update_feed_endpoint(
+    feed_id: str,
+    body: FeedUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update feed settings."""
+    feed = await update_feed(
+        db, current_user.id, feed_id, body.model_dump(exclude_unset=True)
+    )
+    return feed
 
 
 @router.delete("/{feed_id}", status_code=status.HTTP_204_NO_CONTENT)
