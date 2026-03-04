@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import Response as RawResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
@@ -16,6 +17,7 @@ from app.services.feeds import (
     subscribe,
     unsubscribe,
 )
+from app.services.opml import generate_opml, parse_opml
 
 router = APIRouter(prefix="/api/feeds", tags=["feeds"])
 
@@ -39,6 +41,57 @@ async def create_feed(
     """Subscribe the current user to an RSS/Atom feed by URL."""
     feed = await subscribe(db, current_user.id, body.url)
     return feed
+
+
+@router.post("/import-opml")
+async def import_opml(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Import feeds from an OPML file."""
+    content = await file.read()
+    try:
+        entries = parse_opml(content)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid OPML file")
+
+    imported = 0
+    skipped = 0
+    failed = 0
+
+    for entry in entries:
+        try:
+            await subscribe(db, current_user.id, entry["xml_url"])
+            imported += 1
+        except HTTPException as e:
+            if e.status_code == 409:
+                skipped += 1
+            else:
+                failed += 1
+        except Exception:
+            failed += 1
+
+    return {"imported": imported, "skipped": skipped, "failed": failed, "total": len(entries)}
+
+
+@router.get("/export-opml")
+async def export_opml(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export user's feed subscriptions as OPML."""
+    feeds = await list_user_feeds(db, current_user.id)
+    feed_dicts = [
+        {"title": f.title, "url": f.url, "description": f.description}
+        for f in feeds
+    ]
+    xml = generate_opml(feed_dicts)
+    return RawResponse(
+        content=xml,
+        media_type="application/xml",
+        headers={"Content-Disposition": "attachment; filename=scholarfeed-subscriptions.opml"},
+    )
 
 
 @router.delete("/{feed_id}", status_code=status.HTTP_204_NO_CONTENT)
