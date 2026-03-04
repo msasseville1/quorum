@@ -16,6 +16,7 @@ export interface Feed {
   feed_type: string;
   last_polled_at: string | null;
   error_count: number;
+  poll_interval: number;
 }
 
 export interface Paper {
