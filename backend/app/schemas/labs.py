@@ -39,3 +39,19 @@ class LabInviteResponse(BaseModel):
 
 class LabFeedAdd(BaseModel):
     url: str
+
+
+class LabRecommendationCreate(BaseModel):
+    paper_id: str | None = None
+    doi: str | None = None
+    note: str | None = None
+
+
+class LabRecommendationResponse(BaseModel):
+    id: str
+    paper_id: str
+    paper_title: str
+    recommended_by: str
+    recommender_name: str
+    note: str | None = None
+    created_at: datetime

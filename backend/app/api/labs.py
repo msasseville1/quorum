@@ -11,15 +11,20 @@ from app.schemas.labs import (
     LabInviteResponse,
     LabListResponse,
     LabMemberResponse,
+    LabRecommendationCreate,
+    LabRecommendationResponse,
     LabResponse,
 )
 from app.services.labs import (
     add_lab_feed,
     create_invite,
     create_lab,
+    create_recommendation,
+    delete_recommendation,
     get_lab,
     get_lab_members,
     list_lab_feeds,
+    list_recommendations,
     list_user_labs,
     redeem_invite,
     remove_lab_feed,
@@ -183,4 +188,56 @@ async def remove_lab_feed_endpoint(
 ):
     """Remove a feed subscription from a lab (admin only)."""
     await remove_lab_feed(db, lab_id, current_user.id, feed_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------------------------------------------------------------------------
+# Lab Recommendations
+# ---------------------------------------------------------------------------
+
+
+@router.get(
+    "/{lab_id}/recommendations",
+    response_model=list[LabRecommendationResponse],
+)
+async def list_recommendations_endpoint(
+    lab_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all paper recommendations in a lab."""
+    recs = await list_recommendations(db, lab_id, current_user.id)
+    return recs
+
+
+@router.post(
+    "/{lab_id}/recommendations",
+    response_model=LabRecommendationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_recommendation_endpoint(
+    lab_id: str,
+    body: LabRecommendationCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Recommend a paper to a lab. Any member can recommend."""
+    rec = await create_recommendation(
+        db, lab_id, current_user.id, body.paper_id, body.doi, body.note
+    )
+    return rec
+
+
+@router.delete(
+    "/{lab_id}/recommendations/{rec_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_recommendation_endpoint(
+    lab_id: str,
+    rec_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a recommendation. Only the recommender or an admin can delete."""
+    await delete_recommendation(db, lab_id, current_user.id, rec_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

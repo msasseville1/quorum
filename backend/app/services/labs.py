@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models.feed import Feed
-from app.models.lab import Lab, LabInvite, LabMembership, LabSubscription
+from app.models.lab import Lab, LabInvite, LabMembership, LabRecommendation, LabSubscription
+from app.models.paper import Paper
 from app.models.user import User
 
 
@@ -476,4 +477,144 @@ async def remove_lab_feed(
         )
 
     await db.delete(subscription)
+    await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# 12. List recommendations
+# ---------------------------------------------------------------------------
+
+async def list_recommendations(
+    db: AsyncSession, lab_id: uuid.UUID, user_id: uuid.UUID
+) -> list[dict]:
+    """Return all recommendations for a lab with paper and recommender info."""
+    await _verify_membership(db, lab_id, user_id)
+
+    result = await db.execute(
+        select(LabRecommendation, Paper, User)
+        .join(Paper, Paper.id == LabRecommendation.paper_id)
+        .join(User, User.id == LabRecommendation.recommended_by)
+        .where(LabRecommendation.lab_id == lab_id)
+        .order_by(LabRecommendation.created_at.desc())
+    )
+
+    recommendations = []
+    for row in result.all():
+        rec = row[0]
+        paper = row[1]
+        user = row[2]
+        recommendations.append(
+            {
+                "id": str(rec.id),
+                "paper_id": str(paper.id),
+                "paper_title": paper.title,
+                "recommended_by": str(user.id),
+                "recommender_name": user.display_name,
+                "note": rec.note,
+                "created_at": rec.created_at,
+            }
+        )
+    return recommendations
+
+
+# ---------------------------------------------------------------------------
+# 13. Create recommendation
+# ---------------------------------------------------------------------------
+
+async def create_recommendation(
+    db: AsyncSession,
+    lab_id: uuid.UUID,
+    user_id: uuid.UUID,
+    paper_id: str | None = None,
+    doi: str | None = None,
+    note: str | None = None,
+) -> dict:
+    """Recommend a paper to a lab. Any member can recommend."""
+    await _verify_membership(db, lab_id, user_id)
+
+    # Find the paper
+    paper = None
+    if paper_id:
+        result = await db.execute(select(Paper).where(Paper.id == paper_id))
+        paper = result.scalar_one_or_none()
+    elif doi:
+        result = await db.execute(select(Paper).where(Paper.doi == doi))
+        paper = result.scalar_one_or_none()
+
+    if not paper:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Paper not found"
+        )
+
+    # Check for duplicate
+    existing = await db.execute(
+        select(LabRecommendation).where(
+            LabRecommendation.lab_id == lab_id,
+            LabRecommendation.paper_id == paper.id,
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This paper has already been recommended in this lab",
+        )
+
+    rec = LabRecommendation(
+        lab_id=lab_id,
+        paper_id=paper.id,
+        recommended_by=user_id,
+        note=note,
+    )
+    db.add(rec)
+    await db.commit()
+    await db.refresh(rec)
+
+    # Fetch recommender name
+    user_result = await db.execute(select(User).where(User.id == user_id))
+    user = user_result.scalar_one()
+
+    return {
+        "id": str(rec.id),
+        "paper_id": str(paper.id),
+        "paper_title": paper.title,
+        "recommended_by": str(user.id),
+        "recommender_name": user.display_name,
+        "note": rec.note,
+        "created_at": rec.created_at,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 14. Delete recommendation
+# ---------------------------------------------------------------------------
+
+async def delete_recommendation(
+    db: AsyncSession,
+    lab_id: uuid.UUID,
+    user_id: uuid.UUID,
+    rec_id: uuid.UUID,
+) -> None:
+    """Delete a recommendation. Only the recommender or an admin can delete."""
+    membership = await _verify_membership(db, lab_id, user_id)
+
+    result = await db.execute(
+        select(LabRecommendation).where(
+            LabRecommendation.id == rec_id,
+            LabRecommendation.lab_id == lab_id,
+        )
+    )
+    rec = result.scalar_one_or_none()
+    if not rec:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Recommendation not found",
+        )
+
+    if rec.recommended_by != user_id and membership.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the recommender or an admin can delete this recommendation",
+        )
+
+    await db.delete(rec)
     await db.commit()
