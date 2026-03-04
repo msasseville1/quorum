@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timezone
 
 import feedparser
 import httpx
@@ -9,6 +10,48 @@ from sqlalchemy.orm import aliased
 
 from app.models.feed import Feed, UserSubscription
 from app.models.paper import Paper, UserPaperState
+from app.utils.feed_parser import parse_feed_entries
+
+
+async def create_papers_from_content(
+    db: AsyncSession, feed: Feed, content: str | bytes,
+) -> None:
+    """Parse feed content and create Paper records for new entries.
+
+    Deduplicates by DOI globally and by URL per-feed, matching the logic
+    in the Celery feed poller.  Also marks the feed as polled so the
+    poller doesn't immediately re-fetch.
+    """
+    entries = parse_feed_entries(content)
+    for entry in entries:
+        existing = None
+        if entry.get("doi"):
+            result = await db.execute(
+                select(Paper).where(Paper.doi == entry["doi"])
+            )
+            existing = result.scalar_one_or_none()
+        if not existing and entry.get("url"):
+            result = await db.execute(
+                select(Paper).where(
+                    Paper.url == entry["url"], Paper.feed_id == feed.id
+                )
+            )
+            existing = result.scalar_one_or_none()
+
+        if not existing:
+            paper = Paper(
+                feed_id=feed.id,
+                title=entry["title"],
+                authors=entry["authors"],
+                abstract=entry["abstract"],
+                doi=entry["doi"],
+                url=entry["url"],
+                published_at=entry["published_at"],
+                raw_metadata=entry["raw_metadata"],
+            )
+            db.add(paper)
+
+    feed.last_polled_at = datetime.now(timezone.utc)
 
 
 async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
@@ -74,6 +117,9 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
         )
         db.add(feed)
         await db.flush()
+
+        # Create papers from the already-fetched content
+        await create_papers_from_content(db, feed, response.content)
 
     # Create subscription
     subscription = UserSubscription(user_id=user_id, feed_id=feed.id)

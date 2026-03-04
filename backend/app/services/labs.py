@@ -13,6 +13,7 @@ from app.models.feed import Feed
 from app.models.lab import Lab, LabInvite, LabMembership, LabRecommendation, LabSubscription
 from app.models.paper import Paper
 from app.models.user import User
+from app.services.feeds import create_papers_from_content
 
 
 # ---------------------------------------------------------------------------
@@ -524,6 +525,9 @@ async def add_lab_feed(
         )
         db.add(feed)
         await db.flush()
+
+        # Create papers from the already-fetched content
+        await create_papers_from_content(db, feed, response.content)
 
     # Create lab subscription
     subscription = LabSubscription(
