@@ -8,7 +8,7 @@ import PaperCard from "../components/PaperCard";
 import RecommendPaperModal from "../components/RecommendPaperModal";
 import PdfUploadButton from "../components/PdfUploadButton";
 import PdfViewer from "../components/PdfViewer";
-import type { Lab, Paper } from "../types";
+import type { Feed, Lab, Paper } from "../types";
 import "./LabPage.css";
 
 interface LabMember {
@@ -44,7 +44,7 @@ export default function LabPage() {
   const [showManage, setShowManage] = useState(false);
   const [showRecommendModal, setShowRecommendModal] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
-  const [newFeedUrl, setNewFeedUrl] = useState("");
+  const [selectedFeedId, setSelectedFeedId] = useState("");
   const [pdfViewer, setPdfViewer] = useState<{ pdfId: string; title: string } | null>(null);
   const [editLabName, setEditLabName] = useState("");
   const [editLabDescription, setEditLabDescription] = useState("");
@@ -91,6 +91,15 @@ export default function LabPage() {
     enabled: !!labId,
   });
 
+  // Fetch user's personal feeds (for the picker)
+  const { data: userFeedsData } = useQuery<{ feeds: Feed[] }>({
+    queryKey: ["feeds"],
+    queryFn: async () => {
+      const res = await api.get("/feeds");
+      return res.data;
+    },
+  });
+
   // Use timeline for feed tab — show all items (the timeline already includes lab content)
   const { items: timelineItems, isLoading: timelineLoading } = useTimeline();
 
@@ -115,6 +124,10 @@ export default function LabPage() {
   const recommendations = recsData?.recommendations ?? [];
   const members = membersData?.members ?? [];
   const labFeeds = labFeedsData?.feeds ?? [];
+  const userFeeds = userFeedsData?.feeds ?? [];
+  // Feeds the user subscribes to that are NOT already in this lab
+  const labFeedIds = new Set(labFeeds.map((f) => f.id));
+  const availableFeeds = userFeeds.filter((f) => !labFeedIds.has(f.id));
 
   // Check if current user is admin
   const isAdmin = members.some((m) => m.user_id === user?.id && m.role === "admin");
@@ -140,9 +153,9 @@ export default function LabPage() {
 
   // Add feed to lab mutation
   const addFeedMutation = useMutation({
-    mutationFn: () => api.post(`/labs/${labId}/feeds`, { url: newFeedUrl.trim() }),
+    mutationFn: () => api.post(`/labs/${labId}/feeds`, { feed_id: selectedFeedId }),
     onSuccess: () => {
-      setNewFeedUrl("");
+      setSelectedFeedId("");
       void queryClient.invalidateQueries({ queryKey: ["lab-feeds", labId] });
     },
   });
@@ -354,19 +367,29 @@ export default function LabPage() {
               )}
             </div>
             <div className="lab-add-feed-row">
-              <input
-                className="lab-add-feed-input"
-                type="url"
-                placeholder="https://example.com/feed.xml"
-                value={newFeedUrl}
-                onChange={(e) => setNewFeedUrl(e.target.value)}
-              />
+              <select
+                className="lab-add-feed-select"
+                value={selectedFeedId}
+                onChange={(e) => setSelectedFeedId(e.target.value)}
+                disabled={availableFeeds.length === 0}
+              >
+                <option value="">
+                  {availableFeeds.length === 0
+                    ? "All your feeds are already added"
+                    : "Select a feed to add…"}
+                </option>
+                {availableFeeds.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.title}
+                  </option>
+                ))}
+              </select>
               <button
                 className="lab-add-feed-btn"
                 onClick={() => addFeedMutation.mutate()}
-                disabled={addFeedMutation.isPending || !newFeedUrl.trim()}
+                disabled={addFeedMutation.isPending || !selectedFeedId}
               >
-                {addFeedMutation.isPending ? "Adding..." : "Add Feed"}
+                {addFeedMutation.isPending ? "Adding..." : "Add"}
               </button>
             </div>
           </div>

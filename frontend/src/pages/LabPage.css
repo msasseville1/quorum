@@ -367,7 +367,7 @@
   margin-top: 8px;
 }
 
-.lab-add-feed-input {
+.lab-add-feed-select {
   flex: 1;
   padding: 6px 10px;
   font-size: 13px;
@@ -375,12 +375,19 @@
   border: 1px solid var(--color-border);
   border-radius: 6px;
   outline: none;
+  background: var(--color-surface);
+  cursor: pointer;
   transition: border-color 0.15s ease;
 }
 
-.lab-add-feed-input:focus {
+.lab-add-feed-select:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.lab-add-feed-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .lab-add-feed-btn {
