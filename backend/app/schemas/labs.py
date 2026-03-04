@@ -9,6 +9,11 @@ class LabCreate(BaseModel):
     description: str | None = None
 
 
+class LabUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+
+
 class LabResponse(BaseModel):
     id: UUID
     name: str

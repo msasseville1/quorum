@@ -8,6 +8,12 @@ class FeedCreate(BaseModel):
     url: str
 
 
+class FeedUpdate(BaseModel):
+    title: str | None = None
+    url: str | None = None
+    poll_interval: int | None = None
+
+
 class FeedResponse(BaseModel):
     id: UUID
     url: str
@@ -16,6 +22,7 @@ class FeedResponse(BaseModel):
     feed_type: str
     last_polled_at: datetime | None = None
     error_count: int = 0
+    poll_interval: int = 15
 
     model_config = {"from_attributes": True}
 
