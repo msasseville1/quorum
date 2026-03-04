@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
 import { useAuth } from "../hooks/useAuth";
@@ -46,6 +46,13 @@ export default function LabPage() {
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [newFeedUrl, setNewFeedUrl] = useState("");
   const [pdfViewer, setPdfViewer] = useState<{ pdfId: string; title: string } | null>(null);
+  const [editLabName, setEditLabName] = useState("");
+  const [editLabDescription, setEditLabDescription] = useState("");
+  const [labSaveMsg, setLabSaveMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const navigate = useNavigate();
 
   // Fetch lab details
   const { data: lab } = useQuery<Lab>({
@@ -57,6 +64,13 @@ export default function LabPage() {
     enabled: !!labId,
   });
 
+  useEffect(() => {
+    if (lab) {
+      setEditLabName(lab.name);
+      setEditLabDescription(lab.description ?? "");
+    }
+  }, [lab]);
+
   // Fetch lab members
   const { data: membersData } = useQuery<{ members: LabMember[] }>({
     queryKey: ["lab-members", labId],
@@ -64,7 +78,7 @@ export default function LabPage() {
       const res = await api.get(`/labs/${labId}/members`);
       return res.data;
     },
-    enabled: !!labId && showManage,
+    enabled: !!labId,
   });
 
   // Fetch lab feeds
@@ -141,6 +155,30 @@ export default function LabPage() {
     },
   });
 
+  const updateLabMutation = useMutation({
+    mutationFn: async (body: { name?: string; description?: string }) => {
+      const res = await api.patch(`/labs/${labId}`, body);
+      return res.data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["lab", labId] });
+      void queryClient.invalidateQueries({ queryKey: ["labs"] });
+      setLabSaveMsg({ type: "success", text: "Lab details saved" });
+      setTimeout(() => setLabSaveMsg(null), 3000);
+    },
+    onError: () => {
+      setLabSaveMsg({ type: "error", text: "Failed to save" });
+    },
+  });
+
+  const deleteLabMutation = useMutation({
+    mutationFn: () => api.delete(`/labs/${labId}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["labs"] });
+      navigate("/");
+    },
+  });
+
   // Promote/demote member mutation
   const changeRoleMutation = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: string }) =>
@@ -150,9 +188,23 @@ export default function LabPage() {
     },
   });
 
+  function handleLabSave() {
+    const updates: Record<string, string> = {};
+    if (editLabName !== lab?.name) updates.name = editLabName;
+    if (editLabDescription !== (lab?.description ?? "")) updates.description = editLabDescription;
+    if (Object.keys(updates).length === 0) {
+      setLabSaveMsg({ type: "success", text: "No changes to save" });
+      setTimeout(() => setLabSaveMsg(null), 3000);
+      return;
+    }
+    updateLabMutation.mutate(updates);
+  }
+
   function handleCopyInvite() {
     if (inviteLink) {
       void navigator.clipboard.writeText(inviteLink);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   }
 
@@ -182,6 +234,46 @@ export default function LabPage() {
       {showManage && (
         <div className="lab-settings-panel">
           <h3>Lab Settings</h3>
+
+          {/* Lab Details (admin only) */}
+          {isAdmin && (
+            <div className="lab-settings-section">
+              <h4>Lab Details</h4>
+              <div className="lab-details-edit">
+                <div className="feed-settings-field">
+                  <label>Name</label>
+                  <input
+                    className="modal-input"
+                    value={editLabName}
+                    onChange={(e) => setEditLabName(e.target.value)}
+                  />
+                </div>
+                <div className="feed-settings-field">
+                  <label>Description</label>
+                  <textarea
+                    className="modal-input lab-details-textarea"
+                    value={editLabDescription}
+                    onChange={(e) => setEditLabDescription(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+                {labSaveMsg && (
+                  <div className={`feed-save-msg ${labSaveMsg.type}`}>
+                    {labSaveMsg.text}
+                  </div>
+                )}
+                <div className="feed-settings-actions">
+                  <button
+                    className="modal-submit-btn"
+                    onClick={handleLabSave}
+                    disabled={!editLabName.trim() || updateLabMutation.isPending}
+                  >
+                    {updateLabMutation.isPending ? "Saving..." : "Save Details"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Members */}
           <div className="lab-settings-section">
@@ -231,7 +323,7 @@ export default function LabPage() {
                 <>
                   <span className="lab-invite-link">{inviteLink}</span>
                   <button className="lab-invite-copy-btn" onClick={handleCopyInvite}>
-                    Copy
+                    {copied ? "Copied!" : "Copy"}
                   </button>
                 </>
               )}
@@ -278,6 +370,40 @@ export default function LabPage() {
               </button>
             </div>
           </div>
+
+          {/* Delete Lab (admin only) */}
+          {isAdmin && (
+            <div className="lab-settings-section lab-delete-section">
+              <h4>Danger Zone</h4>
+              {!showDeleteConfirm ? (
+                <button
+                  className="lab-delete-btn"
+                  onClick={() => setShowDeleteConfirm(true)}
+                >
+                  Delete this lab
+                </button>
+              ) : (
+                <div className="lab-delete-confirm">
+                  <p>This will permanently delete the lab and all its data (members, feeds, recommendations). This cannot be undone.</p>
+                  <div className="feed-confirm-actions">
+                    <button
+                      className="modal-cancel-btn"
+                      onClick={() => setShowDeleteConfirm(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="feed-unsubscribe-btn-confirm"
+                      onClick={() => deleteLabMutation.mutate()}
+                      disabled={deleteLabMutation.isPending}
+                    >
+                      {deleteLabMutation.isPending ? "Deleting..." : "Yes, Delete Lab"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

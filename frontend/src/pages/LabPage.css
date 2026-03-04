@@ -404,3 +404,59 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ===== Lab Details Edit ===== */
+.lab-details-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lab-details-textarea {
+  resize: vertical;
+  min-height: 60px;
+  font-family: var(--font-family);
+  line-height: 1.5;
+}
+
+/* ===== Delete Lab Section ===== */
+.lab-delete-section {
+  border-top: 1px solid #fecaca;
+  padding-top: 16px;
+}
+
+.lab-delete-section h4 {
+  color: #dc2626;
+}
+
+.lab-delete-btn {
+  width: 100%;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #dc2626;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lab-delete-btn:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+.lab-delete-confirm {
+  padding: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+}
+
+.lab-delete-confirm p {
+  font-size: 13px;
+  color: #dc2626;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
