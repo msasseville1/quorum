@@ -1,17 +1,18 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel
 
 
 class PaperResponse(BaseModel):
-    id: str
+    id: UUID
     title: str
     authors: dict | None = None
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None
     published_at: datetime | None = None
-    feed_id: str | None = None
+    feed_id: UUID | None = None
     is_read: bool = False
     is_starred: bool = False
 
@@ -19,7 +20,7 @@ class PaperResponse(BaseModel):
 
 
 class TimelineItem(BaseModel):
-    id: str
+    id: UUID
     title: str
     authors: dict | None = None
     abstract: str | None = None
@@ -34,7 +35,7 @@ class TimelineItem(BaseModel):
     recommended_by: str | None = None
     recommendation_note: str | None = None
     # PDF-specific
-    pdf_id: str | None = None
+    pdf_id: UUID | None = None
     timestamp: datetime  # Sort key: published_at for RSS, created_at for recommendations/PDFs
 
 
@@ -50,6 +51,6 @@ class PaperStateUpdate(BaseModel):
 
 
 class PaperStateResponse(BaseModel):
-    paper_id: str
+    paper_id: UUID
     is_read: bool
     is_starred: bool

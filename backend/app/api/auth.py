@@ -207,8 +207,7 @@ async def update_me(
 
 
 @router.post("/logout")
-async def logout():
+async def logout(response: Response):
     """Delete the access_token cookie."""
-    response = RedirectResponse(url=settings.frontend_url, status_code=status.HTTP_302_FOUND)
     response.delete_cookie(key="access_token")
-    return response
+    return {"status": "ok"}

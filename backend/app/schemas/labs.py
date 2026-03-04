@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -9,10 +10,10 @@ class LabCreate(BaseModel):
 
 
 class LabResponse(BaseModel):
-    id: str
+    id: UUID
     name: str
     description: str | None = None
-    created_by: str
+    created_by: UUID
     created_at: datetime
     member_count: int = 0
 
@@ -24,7 +25,7 @@ class LabListResponse(BaseModel):
 
 
 class LabMemberResponse(BaseModel):
-    user_id: str
+    user_id: UUID
     display_name: str
     email: str
     role: str
@@ -42,16 +43,16 @@ class LabFeedAdd(BaseModel):
 
 
 class LabRecommendationCreate(BaseModel):
-    paper_id: str | None = None
+    paper_id: UUID | None = None
     doi: str | None = None
     note: str | None = None
 
 
 class LabRecommendationResponse(BaseModel):
-    id: str
-    paper_id: str
+    id: UUID
+    paper_id: UUID
     paper_title: str
-    recommended_by: str
+    recommended_by: UUID
     recommender_name: str
     note: str | None = None
     created_at: datetime

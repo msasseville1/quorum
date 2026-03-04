@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,6 +20,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await api.post("/auth/login", { email, password });
+      await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       navigate("/");
     } catch (err: unknown) {
       if (err && typeof err === "object" && "response" in err) {
@@ -53,6 +56,7 @@ export default function LoginPage() {
       });
       // Auto-login after registration
       await api.post("/auth/login", { email, password });
+      await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       navigate("/");
     } catch (err: unknown) {
       if (err && typeof err === "object" && "response" in err) {

@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -8,7 +9,7 @@ class FeedCreate(BaseModel):
 
 
 class FeedResponse(BaseModel):
-    id: str
+    id: UUID
     url: str
     title: str
     description: str | None = None
@@ -24,7 +25,7 @@ class FeedListResponse(BaseModel):
 
 
 class PaperInFeedResponse(BaseModel):
-    id: str
+    id: UUID
     title: str
     authors: dict | None = None
     abstract: str | None = None

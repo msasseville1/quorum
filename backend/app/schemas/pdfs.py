@@ -1,14 +1,15 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel
 
 
 class PdfUploadResponse(BaseModel):
-    id: str
+    id: UUID
     original_filename: str
-    paper_id: str | None = None
+    paper_id: UUID | None = None
     paper_title: str | None = None
-    uploaded_by: str
+    uploaded_by: UUID
     uploader_name: str
     created_at: datetime
 
