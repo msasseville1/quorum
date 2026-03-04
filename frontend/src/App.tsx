@@ -2,25 +2,10 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
+import AllFeedPage from "./pages/AllFeedPage";
+import FeedPage from "./pages/FeedPage";
 
 // Placeholder pages for now
-function AllFeedPage() {
-  return (
-    <div>
-      <h1>All Feed</h1>
-      <p>Timeline coming soon...</p>
-    </div>
-  );
-}
-
-function FeedPage() {
-  return (
-    <div>
-      <h1>Feed</h1>
-    </div>
-  );
-}
-
 function LabPage() {
   return (
     <div>
