@@ -34,7 +34,7 @@ class FeedListResponse(BaseModel):
 class PaperInFeedResponse(BaseModel):
     id: UUID
     title: str
-    authors: dict | None = None
+    authors: list[dict] | None = None
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None

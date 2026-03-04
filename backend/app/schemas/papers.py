@@ -7,7 +7,7 @@ from pydantic import BaseModel
 class PaperResponse(BaseModel):
     id: UUID
     title: str
-    authors: dict | None = None
+    authors: list[dict] | None = None
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None
@@ -22,7 +22,7 @@ class PaperResponse(BaseModel):
 class TimelineItem(BaseModel):
     id: UUID
     title: str
-    authors: dict | None = None
+    authors: list[dict] | None = None
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None
