@@ -5,6 +5,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.feeds import router as feeds_router
+from app.api.papers import router as papers_router
 from app.config import settings
 
 app = FastAPI(title="ScholarFeed", version="0.1.0")
@@ -20,6 +21,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(feeds_router)
+app.include_router(papers_router)
 
 
 @app.get("/api/health")

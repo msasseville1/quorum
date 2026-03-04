@@ -1,0 +1,55 @@
+from datetime import datetime
+
+from pydantic import BaseModel
+
+
+class PaperResponse(BaseModel):
+    id: str
+    title: str
+    authors: dict | None = None
+    abstract: str | None = None
+    doi: str | None = None
+    url: str | None = None
+    published_at: datetime | None = None
+    feed_id: str | None = None
+    is_read: bool = False
+    is_starred: bool = False
+
+    model_config = {"from_attributes": True}
+
+
+class TimelineItem(BaseModel):
+    id: str
+    title: str
+    authors: dict | None = None
+    abstract: str | None = None
+    doi: str | None = None
+    url: str | None = None
+    published_at: datetime | None = None
+    source_type: str  # "rss", "recommendation", "pdf_upload"
+    source_name: str  # Feed title, or "Lab Name > Recommendation", or "Lab Name > PDF"
+    is_read: bool = False
+    is_starred: bool = False
+    # Recommendation-specific
+    recommended_by: str | None = None
+    recommendation_note: str | None = None
+    # PDF-specific
+    pdf_id: str | None = None
+    timestamp: datetime  # Sort key: published_at for RSS, created_at for recommendations/PDFs
+
+
+class TimelineResponse(BaseModel):
+    items: list[TimelineItem]
+    next_cursor: str | None = None
+    has_more: bool = False
+
+
+class PaperStateUpdate(BaseModel):
+    is_read: bool | None = None
+    is_starred: bool | None = None
+
+
+class PaperStateResponse(BaseModel):
+    paper_id: str
+    is_read: bool
+    is_starred: bool
