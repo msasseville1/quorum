@@ -1,0 +1,47 @@
+[project]
+name = "scholar-feed"
+version = "0.1.0"
+description = "Research RSS reader with lab collaboration"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "celery[redis]>=5.4.0",
+    "redis>=5.0.0",
+    "httpx>=0.28.0",
+    "authlib>=1.4.0",
+    "python-jose[cryptography]>=3.3.0",
+    "feedparser>=6.0.0",
+    "pyzotero>=1.5.0",
+    "pymupdf>=1.25.0",
+    "python-multipart>=0.0.18",
+    "itsdangerous>=2.2.0",
+    "starlette>=0.41.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "httpx>=0.28.0",
+    "factory-boy>=3.3.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
