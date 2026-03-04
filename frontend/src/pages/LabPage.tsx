@@ -1,0 +1,435 @@
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "../api/client";
+import { useAuth } from "../hooks/useAuth";
+import { useTimeline } from "../hooks/useTimeline";
+import PaperCard from "../components/PaperCard";
+import RecommendPaperModal from "../components/RecommendPaperModal";
+import PdfUploadButton from "../components/PdfUploadButton";
+import PdfViewer from "../components/PdfViewer";
+import type { Lab, Paper } from "../types";
+import "./LabPage.css";
+
+interface LabMember {
+  user_id: string;
+  display_name: string;
+  role: "admin" | "member";
+}
+
+interface LabFeed {
+  id: string;
+  title: string;
+  url: string;
+}
+
+interface Recommendation {
+  id: string;
+  paper_id: string;
+  title: string;
+  doi: string | null;
+  url: string | null;
+  recommended_by: string;
+  recommender_id: string;
+  note: string | null;
+  created_at: string;
+}
+
+export default function LabPage() {
+  const { labId } = useParams<{ labId: string }>();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const [activeTab, setActiveTab] = useState<"feed" | "recommendations">("feed");
+  const [showManage, setShowManage] = useState(false);
+  const [showRecommendModal, setShowRecommendModal] = useState(false);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [newFeedUrl, setNewFeedUrl] = useState("");
+  const [pdfViewer, setPdfViewer] = useState<{ pdfId: string; title: string } | null>(null);
+
+  // Fetch lab details
+  const { data: lab } = useQuery<Lab>({
+    queryKey: ["lab", labId],
+    queryFn: async () => {
+      const res = await api.get(`/labs/${labId}`);
+      return res.data;
+    },
+    enabled: !!labId,
+  });
+
+  // Fetch lab members
+  const { data: membersData } = useQuery<{ members: LabMember[] }>({
+    queryKey: ["lab-members", labId],
+    queryFn: async () => {
+      const res = await api.get(`/labs/${labId}/members`);
+      return res.data;
+    },
+    enabled: !!labId && showManage,
+  });
+
+  // Fetch lab feeds
+  const { data: labFeedsData } = useQuery<{ feeds: LabFeed[] }>({
+    queryKey: ["lab-feeds", labId],
+    queryFn: async () => {
+      const res = await api.get(`/labs/${labId}/feeds`);
+      return res.data;
+    },
+    enabled: !!labId,
+  });
+
+  // Use timeline for feed tab — show all items (the timeline already includes lab content)
+  const { items: timelineItems, isLoading: timelineLoading } = useTimeline();
+
+  // Filter timeline items to only those belonging to this lab
+  const labName = lab?.name ?? "";
+  const labFeedItems = timelineItems.filter(
+    (item) =>
+      item.source_name === labName ||
+      item.source_name.startsWith(labName + " ")
+  );
+
+  // Fetch recommendations
+  const { data: recsData, isLoading: recsLoading } = useQuery<{ recommendations: Recommendation[] }>({
+    queryKey: ["lab-recommendations", labId],
+    queryFn: async () => {
+      const res = await api.get(`/labs/${labId}/recommendations`);
+      return res.data;
+    },
+    enabled: !!labId && activeTab === "recommendations",
+  });
+
+  const recommendations = recsData?.recommendations ?? [];
+  const members = membersData?.members ?? [];
+  const labFeeds = labFeedsData?.feeds ?? [];
+
+  // Check if current user is admin
+  const isAdmin = members.some((m) => m.user_id === user?.id && m.role === "admin");
+
+  // Invite mutation
+  const inviteMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post(`/labs/${labId}/members/invite`);
+      return res.data as { invite_link: string };
+    },
+    onSuccess: (data) => {
+      setInviteLink(data.invite_link);
+    },
+  });
+
+  // Delete recommendation mutation
+  const deleteRecMutation = useMutation({
+    mutationFn: (recId: string) => api.delete(`/labs/${labId}/recommendations/${recId}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["lab-recommendations", labId] });
+    },
+  });
+
+  // Add feed to lab mutation
+  const addFeedMutation = useMutation({
+    mutationFn: () => api.post(`/labs/${labId}/feeds`, { url: newFeedUrl.trim() }),
+    onSuccess: () => {
+      setNewFeedUrl("");
+      void queryClient.invalidateQueries({ queryKey: ["lab-feeds", labId] });
+    },
+  });
+
+  // Remove feed from lab mutation
+  const removeFeedMutation = useMutation({
+    mutationFn: (feedId: string) => api.delete(`/labs/${labId}/feeds/${feedId}`),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["lab-feeds", labId] });
+    },
+  });
+
+  // Promote/demote member mutation
+  const changeRoleMutation = useMutation({
+    mutationFn: ({ userId, role }: { userId: string; role: string }) =>
+      api.patch(`/labs/${labId}/members/${userId}`, { role }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["lab-members", labId] });
+    },
+  });
+
+  function handleCopyInvite() {
+    if (inviteLink) {
+      void navigator.clipboard.writeText(inviteLink);
+    }
+  }
+
+  return (
+    <div>
+      {/* Lab Header */}
+      <div className="lab-header">
+        <div className="lab-header-info">
+          <h1>{lab?.name ?? "Lab"}</h1>
+          {lab?.description && <p className="lab-description">{lab.description}</p>}
+          <span className="lab-member-count">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+            </svg>
+            {lab?.member_count ?? 0} members
+          </span>
+        </div>
+        <button
+          className={`lab-manage-btn ${showManage ? "active" : ""}`}
+          onClick={() => setShowManage((v) => !v)}
+        >
+          Manage
+        </button>
+      </div>
+
+      {/* Settings Panel (inline) */}
+      {showManage && (
+        <div className="lab-settings-panel">
+          <h3>Lab Settings</h3>
+
+          {/* Members */}
+          <div className="lab-settings-section">
+            <h4>Members</h4>
+            <div className="lab-members-list">
+              {members.map((member) => (
+                <div key={member.user_id} className="lab-member-row">
+                  <div className="lab-member-info">
+                    <span>{member.display_name}</span>
+                    <span
+                      className={`lab-member-role ${
+                        member.role === "admin" ? "role-admin" : "role-member"
+                      }`}
+                    >
+                      {member.role}
+                    </span>
+                  </div>
+                  {isAdmin && member.user_id !== user?.id && (
+                    <div className="lab-member-actions">
+                      <button
+                        className="lab-member-action-btn"
+                        onClick={() =>
+                          changeRoleMutation.mutate({
+                            userId: member.user_id,
+                            role: member.role === "admin" ? "member" : "admin",
+                          })
+                        }
+                      >
+                        {member.role === "admin" ? "Demote" : "Promote"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Invite */}
+            <div className="lab-invite-row">
+              <button
+                className="lab-invite-btn"
+                onClick={() => inviteMutation.mutate()}
+                disabled={inviteMutation.isPending}
+              >
+                {inviteMutation.isPending ? "Generating..." : "Generate Invite Link"}
+              </button>
+              {inviteLink && (
+                <>
+                  <span className="lab-invite-link">{inviteLink}</span>
+                  <button className="lab-invite-copy-btn" onClick={handleCopyInvite}>
+                    Copy
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Feeds Management */}
+          <div className="lab-settings-section">
+            <h4>Feeds</h4>
+            <div className="lab-feeds-list">
+              {labFeeds.map((feed) => (
+                <div key={feed.id} className="lab-feed-row">
+                  <span>{feed.title}</span>
+                  {isAdmin && (
+                    <button
+                      className="lab-member-action-btn danger"
+                      onClick={() => removeFeedMutation.mutate(feed.id)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+              {labFeeds.length === 0 && (
+                <span style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>
+                  No feeds added yet
+                </span>
+              )}
+            </div>
+            <div className="lab-add-feed-row">
+              <input
+                className="lab-add-feed-input"
+                type="url"
+                placeholder="https://example.com/feed.xml"
+                value={newFeedUrl}
+                onChange={(e) => setNewFeedUrl(e.target.value)}
+              />
+              <button
+                className="lab-add-feed-btn"
+                onClick={() => addFeedMutation.mutate()}
+                disabled={addFeedMutation.isPending || !newFeedUrl.trim()}
+              >
+                {addFeedMutation.isPending ? "Adding..." : "Add Feed"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="lab-tabs">
+        <button
+          className={`lab-tab ${activeTab === "feed" ? "active" : ""}`}
+          onClick={() => setActiveTab("feed")}
+        >
+          Feed
+        </button>
+        <button
+          className={`lab-tab ${activeTab === "recommendations" ? "active" : ""}`}
+          onClick={() => setActiveTab("recommendations")}
+        >
+          Recommendations
+        </button>
+      </div>
+
+      {/* Feed Tab */}
+      {activeTab === "feed" && (
+        <>
+          {timelineLoading && (
+            <div className="timeline-skeleton">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="skeleton-card">
+                  <div className="skeleton-line skeleton-tag" />
+                  <div className="skeleton-line skeleton-title" />
+                  <div className="skeleton-line skeleton-meta" />
+                  <div className="skeleton-line skeleton-abstract" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!timelineLoading && labFeedItems.length === 0 && (
+            <div className="timeline-empty">
+              <p>No papers in this lab yet</p>
+              <p className="timeline-empty-sub">
+                Add RSS feeds to this lab or recommend papers to get started.
+              </p>
+            </div>
+          )}
+
+          <div className="paper-list">
+            {labFeedItems.map((paper: Paper) => (
+              <PaperCard key={paper.id} paper={paper} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Recommendations Tab */}
+      {activeTab === "recommendations" && (
+        <>
+          <div className="lab-rec-actions">
+            <button
+              className="lab-rec-btn"
+              onClick={() => setShowRecommendModal(true)}
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fillRule="evenodd"
+                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Recommend a Paper
+            </button>
+            {labId && <PdfUploadButton labId={labId} />}
+          </div>
+
+          {recsLoading && (
+            <div className="timeline-skeleton">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="skeleton-card">
+                  <div className="skeleton-line skeleton-title" />
+                  <div className="skeleton-line skeleton-meta" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!recsLoading && recommendations.length === 0 && (
+            <div className="timeline-empty">
+              <p>No recommendations yet</p>
+              <p className="timeline-empty-sub">
+                Be the first to recommend a paper to this lab.
+              </p>
+            </div>
+          )}
+
+          <div className="paper-list">
+            {recommendations.map((rec) => (
+              <div key={rec.id} className="rec-card">
+                <div className="rec-card-header">
+                  <div>
+                    <div className="rec-card-title">
+                      {rec.url ? (
+                        <a href={rec.url} target="_blank" rel="noopener noreferrer">
+                          {rec.title}
+                        </a>
+                      ) : (
+                        rec.title
+                      )}
+                    </div>
+                    <div className="rec-card-meta">
+                      Recommended by {rec.recommended_by}
+                      {rec.doi && (
+                        <>
+                          <span className="paper-meta-separator">&middot;</span>
+                          <span>{rec.doi}</span>
+                        </>
+                      )}
+                    </div>
+                    {rec.note && (
+                      <div className="rec-card-note">&ldquo;{rec.note}&rdquo;</div>
+                    )}
+                  </div>
+                  {(rec.recommender_id === user?.id || isAdmin) && (
+                    <button
+                      className="rec-delete-btn"
+                      onClick={() => deleteRecMutation.mutate(rec.id)}
+                      disabled={deleteRecMutation.isPending}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Recommend Paper Modal */}
+      {showRecommendModal && labId && (
+        <RecommendPaperModal
+          labId={labId}
+          onClose={() => setShowRecommendModal(false)}
+        />
+      )}
+
+      {/* PDF Viewer Overlay */}
+      {pdfViewer && labId && (
+        <PdfViewer
+          labId={labId}
+          pdfId={pdfViewer.pdfId}
+          title={pdfViewer.title}
+          onClose={() => setPdfViewer(null)}
+        />
+      )}
+    </div>
+  );
+}

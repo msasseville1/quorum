@@ -4,16 +4,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import AllFeedPage from "./pages/AllFeedPage";
 import FeedPage from "./pages/FeedPage";
+import LabPage from "./pages/LabPage";
 
-// Placeholder pages for now
-function LabPage() {
-  return (
-    <div>
-      <h1>Lab</h1>
-    </div>
-  );
-}
-
+// Placeholder page for now
 function SettingsPage() {
   return (
     <div>
