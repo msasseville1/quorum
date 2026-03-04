@@ -156,6 +156,73 @@ async def get_lab(
 
 
 # ---------------------------------------------------------------------------
+# 3b. Update lab
+# ---------------------------------------------------------------------------
+
+async def update_lab(
+    db: AsyncSession,
+    lab_id: uuid.UUID,
+    user_id: uuid.UUID,
+    name: str | None = None,
+    description: str | None = None,
+) -> dict:
+    """Update a lab's name and/or description (admin only)."""
+    await _verify_admin(db, lab_id, user_id)
+
+    result = await db.execute(select(Lab).where(Lab.id == lab_id))
+    lab = result.scalar_one_or_none()
+    if not lab:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Lab not found"
+        )
+
+    if name is not None:
+        lab.name = name
+    if description is not None:
+        lab.description = description
+
+    await db.commit()
+    await db.refresh(lab)
+
+    count = await _get_member_count(db, lab_id)
+    return {
+        "id": str(lab.id),
+        "name": lab.name,
+        "description": lab.description,
+        "created_by": str(lab.created_by),
+        "created_at": lab.created_at,
+        "member_count": count,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3c. Delete lab
+# ---------------------------------------------------------------------------
+
+async def delete_lab(
+    db: AsyncSession,
+    lab_id: uuid.UUID,
+    user_id: uuid.UUID,
+) -> None:
+    """Delete a lab and all associated data (admin only).
+
+    CASCADE foreign keys on LabMembership, LabSubscription,
+    LabRecommendation, LabInvite, and PdfUpload handle cleanup.
+    """
+    await _verify_admin(db, lab_id, user_id)
+
+    result = await db.execute(select(Lab).where(Lab.id == lab_id))
+    lab = result.scalar_one_or_none()
+    if not lab:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Lab not found"
+        )
+
+    await db.delete(lab)
+    await db.commit()
+
+
+# ---------------------------------------------------------------------------
 # 4. Get lab members
 # ---------------------------------------------------------------------------
 

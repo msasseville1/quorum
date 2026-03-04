@@ -94,6 +94,86 @@ async def list_user_feeds(db: AsyncSession, user_id: uuid.UUID) -> list[Feed]:
     return list(result.scalars().all())
 
 
+async def get_feed(
+    db: AsyncSession, user_id: uuid.UUID, feed_id: uuid.UUID
+) -> Feed:
+    """Return a single feed, verifying the user is subscribed."""
+    sub_result = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user_id,
+            UserSubscription.feed_id == feed_id,
+        )
+    )
+    if not sub_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feed not found or not subscribed",
+        )
+
+    result = await db.execute(select(Feed).where(Feed.id == feed_id))
+    feed = result.scalar_one_or_none()
+    if not feed:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feed not found",
+        )
+    return feed
+
+
+async def update_feed(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    feed_id: uuid.UUID,
+    updates: dict,
+) -> Feed:
+    """Update a feed's mutable fields, verifying the user is subscribed.
+
+    Allowed fields: title, url, poll_interval.
+    If url changes, checks for uniqueness against existing feeds.
+    """
+    # Verify subscription
+    sub_result = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user_id,
+            UserSubscription.feed_id == feed_id,
+        )
+    )
+    if not sub_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feed not found or not subscribed",
+        )
+
+    # Load the feed
+    result = await db.execute(select(Feed).where(Feed.id == feed_id))
+    feed = result.scalar_one_or_none()
+    if not feed:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feed not found",
+        )
+
+    allowed_fields = {"title", "url", "poll_interval"}
+    for field, value in updates.items():
+        if value is None or field not in allowed_fields:
+            continue
+
+        # If the URL is changing, check for conflicts
+        if field == "url" and value != feed.url:
+            existing = await db.execute(select(Feed).where(Feed.url == value))
+            if existing.scalar_one_or_none():
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="A feed with this URL already exists",
+                )
+
+        setattr(feed, field, value)
+
+    await db.commit()
+    await db.refresh(feed)
+    return feed
+
+
 async def unsubscribe(db: AsyncSession, user_id: uuid.UUID, feed_id: uuid.UUID) -> None:
     """Remove a user's subscription to a feed.
 
