@@ -3,10 +3,12 @@ import { NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "../api/client";
 import AddFeedModal from "./AddFeedModal";
+import CreateLabModal from "./CreateLabModal";
 import type { Feed, Lab } from "../types";
 
 export default function Sidebar() {
   const [showAddFeed, setShowAddFeed] = useState(false);
+  const [showCreateLab, setShowCreateLab] = useState(false);
 
   const { data: feedsData } = useQuery<{ feeds: Feed[] }>({
     queryKey: ["feeds"],
@@ -81,6 +83,19 @@ export default function Sidebar() {
           <div className="sidebar-section">
             <div className="sidebar-section-header">
               <span className="sidebar-section-title">Labs</span>
+              <button
+                className="add-btn"
+                title="Create Lab"
+                onClick={() => setShowCreateLab(true)}
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                  <path
+                    fillRule="evenodd"
+                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
             </div>
             <div className="sidebar-section-list">
               {labs.length === 0 && <span className="sidebar-empty">No labs yet</span>}
@@ -115,6 +130,7 @@ export default function Sidebar() {
       </aside>
 
       {showAddFeed && <AddFeedModal onClose={() => setShowAddFeed(false)} />}
+      {showCreateLab && <CreateLabModal onClose={() => setShowCreateLab(false)} />}
     </>
   );
 }
