@@ -1,0 +1,41 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import api from "../api/client";
+import type { Paper } from "../types";
+
+interface TimelineResponse {
+  items: Paper[];
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+interface TimelineFilters {
+  source_type?: string;
+  is_read?: boolean;
+  is_starred?: boolean;
+}
+
+export function useTimeline(filters: TimelineFilters = {}) {
+  const query = useInfiniteQuery<TimelineResponse>({
+    queryKey: ["timeline", filters],
+    queryFn: async ({ pageParam }) => {
+      const params: Record<string, string> = { limit: "20" };
+      if (pageParam) params.cursor = pageParam as string;
+      if (filters.source_type) params.source_type = filters.source_type;
+      if (filters.is_read !== undefined) params.is_read = String(filters.is_read);
+      if (filters.is_starred !== undefined) params.is_starred = String(filters.is_starred);
+
+      const res = await api.get("/papers/timeline", { params });
+      return res.data as TimelineResponse;
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.has_more ? (lastPage.next_cursor ?? undefined) : undefined,
+  });
+
+  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
+
+  return {
+    ...query,
+    items,
+  };
+}
