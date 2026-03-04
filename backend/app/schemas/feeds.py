@@ -1,0 +1,44 @@
+from datetime import datetime
+
+from pydantic import BaseModel
+
+
+class FeedCreate(BaseModel):
+    url: str
+
+
+class FeedResponse(BaseModel):
+    id: str
+    url: str
+    title: str
+    description: str | None = None
+    feed_type: str
+    last_polled_at: datetime | None = None
+    error_count: int = 0
+
+    model_config = {"from_attributes": True}
+
+
+class FeedListResponse(BaseModel):
+    feeds: list[FeedResponse]
+
+
+class PaperInFeedResponse(BaseModel):
+    id: str
+    title: str
+    authors: dict | None = None
+    abstract: str | None = None
+    doi: str | None = None
+    url: str | None = None
+    published_at: datetime | None = None
+    is_read: bool = False
+    is_starred: bool = False
+
+    model_config = {"from_attributes": True}
+
+
+class PaginatedPapersResponse(BaseModel):
+    papers: list[PaperInFeedResponse]
+    total: int
+    page: int
+    page_size: int
