@@ -198,7 +198,7 @@ async def add_lab_feed_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a feed subscription to a lab (admin only)."""
-    feed = await add_lab_feed(db, lab_id, current_user.id, body.url)
+    feed = await add_lab_feed(db, lab_id, current_user.id, url=body.url, feed_id=body.feed_id)
     return feed
 
 

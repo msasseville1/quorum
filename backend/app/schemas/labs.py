@@ -44,7 +44,8 @@ class LabInviteResponse(BaseModel):
 
 
 class LabFeedAdd(BaseModel):
-    url: str
+    feed_id: UUID | None = None
+    url: str | None = None
 
 
 class LabRecommendationCreate(BaseModel):

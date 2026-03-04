@@ -425,13 +425,50 @@ async def add_lab_feed(
     db: AsyncSession,
     lab_id: uuid.UUID,
     user_id: uuid.UUID,
-    url: str,
+    url: str | None = None,
+    feed_id: uuid.UUID | None = None,
 ) -> Feed:
     """Subscribe a lab to an RSS/Atom feed by URL (admin only).
 
     Reuses existing Feed records if the URL is already known.
     """
     await _verify_admin(db, lab_id, user_id)
+
+    if feed_id:
+        # Look up the feed directly by ID
+        result = await db.execute(select(Feed).where(Feed.id == feed_id))
+        feed = result.scalar_one_or_none()
+        if not feed:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Feed not found",
+            )
+        # Check if lab is already subscribed
+        sub_result = await db.execute(
+            select(LabSubscription).where(
+                LabSubscription.lab_id == lab_id,
+                LabSubscription.feed_id == feed.id,
+            )
+        )
+        if sub_result.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Lab is already subscribed to this feed",
+            )
+        # Create lab subscription
+        subscription = LabSubscription(
+            lab_id=lab_id, feed_id=feed.id, added_by=user_id
+        )
+        db.add(subscription)
+        await db.commit()
+        await db.refresh(feed)
+        return feed
+
+    if not url:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Either feed_id or url must be provided",
+        )
 
     # Check if the feed already exists
     result = await db.execute(select(Feed).where(Feed.url == url))
