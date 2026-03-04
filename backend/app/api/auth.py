@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from authlib.integrations.starlette_client import OAuth
 from sqlalchemy import select
@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.db import get_db
 from app.models.user import User
-from app.schemas.auth import UserResponse, UserUpdate
-from app.services.auth import create_access_token
+from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse, UserUpdate
+from app.services.auth import create_access_token, hash_password, verify_password
 from app.api.deps import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -52,6 +52,48 @@ SUPPORTED_PROVIDERS = {"google", "github", "orcid"}
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+
+
+@router.post("/register", response_model=UserResponse, status_code=201)
+async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
+    """Register a new user with email and password."""
+    existing = await db.execute(select(User).where(User.email == body.email))
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    user = User(
+        email=body.email,
+        display_name=body.display_name,
+        password_hash=hash_password(body.password),
+        oauth_provider=None,
+        oauth_id=None,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+@router.post("/login")
+async def email_login(body: LoginRequest, response: Response, db: AsyncSession = Depends(get_db)):
+    """Authenticate with email and password."""
+    result = await db.execute(select(User).where(User.email == body.email))
+    user = result.scalar_one_or_none()
+    if not user or not user.password_hash:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password(body.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    access_token = create_access_token(str(user.id))
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        samesite="lax",
+        secure=not settings.base_url.startswith("http://localhost"),
+        max_age=settings.jwt_expiry_days * 24 * 60 * 60,
+    )
+    return {"status": "ok", "user": UserResponse.model_validate(user)}
 
 
 @router.get("/login/{provider}")

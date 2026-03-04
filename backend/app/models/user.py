@@ -1,4 +1,4 @@
-from sqlalchemy import String, Text
+from sqlalchemy import Boolean, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDMixin
@@ -9,8 +9,10 @@ class User(UUIDMixin, TimestampMixin, Base):
 
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     display_name: Mapped[str] = mapped_column(String(255))
-    oauth_provider: Mapped[str] = mapped_column(String(50))
-    oauth_id: Mapped[str] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
+    oauth_provider: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    oauth_id: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     zotero_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     zotero_user_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
 

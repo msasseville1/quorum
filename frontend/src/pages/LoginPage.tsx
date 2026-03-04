@@ -1,10 +1,191 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../api/client";
+
 export default function LoginPage() {
+  const navigate = useNavigate();
+  const [isRegister, setIsRegister] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogin(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await api.post("/auth/login", { email, password });
+      navigate("/");
+    } catch (err: unknown) {
+      if (err && typeof err === "object" && "response" in err) {
+        const axiosErr = err as { response?: { data?: { detail?: string } } };
+        setError(axiosErr.response?.data?.detail || "Login failed");
+      } else {
+        setError("Login failed");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRegister(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await api.post("/auth/register", {
+        email,
+        password,
+        display_name: displayName,
+      });
+      // Auto-login after registration
+      await api.post("/auth/login", { email, password });
+      navigate("/");
+    } catch (err: unknown) {
+      if (err && typeof err === "object" && "response" in err) {
+        const axiosErr = err as { response?: { data?: { detail?: string } } };
+        setError(axiosErr.response?.data?.detail || "Registration failed");
+      } else {
+        setError("Registration failed");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
           <h1 className="login-title">ScholarFeed</h1>
           <p className="login-tagline">Research RSS reader for your lab</p>
+        </div>
+
+        {error && <div className="login-error">{error}</div>}
+
+        {isRegister ? (
+          <form className="login-form" onSubmit={handleRegister}>
+            <div className="form-field">
+              <label htmlFor="displayName">Display name</label>
+              <input
+                id="displayName"
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Your name"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                required
+                minLength={8}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="confirmPassword">Confirm password</label>
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repeat your password"
+                required
+                minLength={8}
+              />
+            </div>
+            <button type="submit" className="login-submit-btn" disabled={loading}>
+              {loading ? "Creating account..." : "Register"}
+            </button>
+            <p className="login-toggle">
+              Already have an account?{" "}
+              <button
+                type="button"
+                className="login-toggle-btn"
+                onClick={() => {
+                  setIsRegister(false);
+                  setError("");
+                }}
+              >
+                Sign in
+              </button>
+            </p>
+          </form>
+        ) : (
+          <form className="login-form" onSubmit={handleLogin}>
+            <div className="form-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Your password"
+                required
+              />
+            </div>
+            <button type="submit" className="login-submit-btn" disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+            <p className="login-toggle">
+              Don't have an account?{" "}
+              <button
+                type="button"
+                className="login-toggle-btn"
+                onClick={() => {
+                  setIsRegister(true);
+                  setError("");
+                }}
+              >
+                Register
+              </button>
+            </p>
+          </form>
+        )}
+
+        <div className="login-divider">
+          <span>or sign in with</span>
         </div>
 
         <div className="login-buttons">

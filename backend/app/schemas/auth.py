@@ -1,11 +1,23 @@
 from pydantic import BaseModel
 
 
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+    display_name: str
+
+
 class UserResponse(BaseModel):
     id: str
     email: str
     display_name: str
-    oauth_provider: str
+    oauth_provider: str | None = None
+    is_admin: bool = False
     zotero_api_key: str | None = None
     zotero_user_id: str | None = None
 

@@ -2,7 +2,8 @@ export interface User {
   id: string;
   email: string;
   display_name: string;
-  oauth_provider: string;
+  oauth_provider: string | null;
+  is_admin: boolean;
   zotero_api_key: string | null;
   zotero_user_id: string | null;
 }
