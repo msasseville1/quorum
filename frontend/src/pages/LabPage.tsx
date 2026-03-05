@@ -122,12 +122,16 @@ export default function LabPage() {
   // Use timeline for feed tab — show all items (the timeline already includes lab content)
   const { items: timelineItems, isLoading: timelineLoading } = useTimeline();
 
-  // Filter timeline items to only those belonging to this lab
+  // Filter timeline items to only those belonging to this lab.
+  // RSS papers have source_name = feed title, not the lab name.
+  // Recommendations/PDFs have source_name like "LabName > Recommendation".
   const labName = lab?.name ?? "";
+  const labFeedTitles = new Set(labFeeds.map((f) => f.title));
   const labFeedItems = timelineItems.filter(
     (item) =>
+      labFeedTitles.has(item.source_name ?? "") ||
       item.source_name === labName ||
-      item.source_name.startsWith(labName + " ")
+      (item.source_name ?? "").startsWith(labName + " ")
   );
 
   // Fetch recommendations
