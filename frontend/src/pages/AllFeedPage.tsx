@@ -5,7 +5,7 @@ import FilterBar from "../components/FilterBar";
 
 export default function AllFeedPage() {
   const [sourceType, setSourceType] = useState("");
-  const [readStatus, setReadStatus] = useState("");
+  const [readStatus, setReadStatus] = useState("unread");
   const [starredStatus, setStarredStatus] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "compact">("card");
 

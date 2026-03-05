@@ -26,6 +26,7 @@ export default function FeedPage() {
   const [editPollInterval, setEditPollInterval] = useState(15);
   const [saveMsg, setSaveMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showUnsubConfirm, setShowUnsubConfirm] = useState(false);
+  const [showRead, setShowRead] = useState(false);
 
   const { data: feedData } = useQuery<Feed>({
     queryKey: ["feed", feedId],
@@ -92,9 +93,25 @@ export default function FeedPage() {
     updateFeedMutation.mutate(updates);
   }
 
-  const papers = data?.papers ?? [];
+  const allPapers = data?.papers ?? [];
+  const papers = showRead ? allPapers : allPapers.filter((p) => !p.is_read);
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const unreadCount = allPapers.filter((p) => !p.is_read).length;
+
+  // Mark all papers on current page as read
+  const markAllReadMutation = useMutation({
+    mutationFn: async () => {
+      const unread = allPapers.filter((p) => !p.is_read);
+      await Promise.all(
+        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_read: true }))
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
+      void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+    },
+  });
 
   return (
     <div>
@@ -228,6 +245,29 @@ export default function FeedPage() {
           </div>
         </div>
       )}
+
+      <div className="feed-toolbar">
+        <button
+          className={`filter-chip ${!showRead ? "active" : ""}`}
+          onClick={() => setShowRead(false)}
+        >
+          Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
+        </button>
+        <button
+          className={`filter-chip ${showRead ? "active" : ""}`}
+          onClick={() => setShowRead(true)}
+        >
+          All
+        </button>
+        <div className="filter-bar-spacer" />
+        <button
+          className="mark-all-read-btn"
+          onClick={() => markAllReadMutation.mutate()}
+          disabled={markAllReadMutation.isPending || unreadCount === 0}
+        >
+          {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
+        </button>
+      </div>
 
       {isLoading && (
         <div className="timeline-skeleton">

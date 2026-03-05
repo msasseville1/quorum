@@ -70,6 +70,7 @@ export default function LabPage() {
   const [labSaveMsg, setLabSaveMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showRead, setShowRead] = useState(false);
 
   const navigate = useNavigate();
 
@@ -142,12 +143,30 @@ export default function LabPage() {
   // Recommendations/PDFs have source_name like "LabName > Recommendation".
   const labName = lab?.name ?? "";
   const labFeedTitles = new Set(labFeeds.map((f) => f.title));
-  const labFeedItems = timelineItems.filter(
+  const allLabFeedItems = timelineItems.filter(
     (item) =>
       labFeedTitles.has(item.source_name ?? "") ||
       item.source_name === labName ||
       (item.source_name ?? "").startsWith(labName + " ")
   );
+  const labFeedItems = showRead
+    ? allLabFeedItems
+    : allLabFeedItems.filter((item) => !item.is_read);
+  const labUnreadCount = allLabFeedItems.filter((item) => !item.is_read).length;
+
+  // Mark all lab feed items as read
+  const markAllLabReadMutation = useMutation({
+    mutationFn: async () => {
+      const unread = allLabFeedItems.filter((item) => !item.is_read);
+      await Promise.all(
+        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_read: true }))
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+    },
+  });
+
   // Feeds the user subscribes to that are NOT already in this lab
   const labFeedIds = new Set(labFeeds.map((f) => f.id));
   const availableFeeds = userFeeds.filter((f) => !labFeedIds.has(f.id));
@@ -483,6 +502,29 @@ export default function LabPage() {
       {/* Feed Tab */}
       {activeTab === "feed" && (
         <>
+          <div className="feed-toolbar">
+            <button
+              className={`filter-chip ${!showRead ? "active" : ""}`}
+              onClick={() => setShowRead(false)}
+            >
+              Unread{labUnreadCount > 0 ? ` (${labUnreadCount})` : ""}
+            </button>
+            <button
+              className={`filter-chip ${showRead ? "active" : ""}`}
+              onClick={() => setShowRead(true)}
+            >
+              All
+            </button>
+            <div className="filter-bar-spacer" />
+            <button
+              className="mark-all-read-btn"
+              onClick={() => markAllLabReadMutation.mutate()}
+              disabled={markAllLabReadMutation.isPending || labUnreadCount === 0}
+            >
+              {markAllLabReadMutation.isPending ? "Marking..." : "Mark all read"}
+            </button>
+          </div>
+
           {timelineLoading && (
             <div className="timeline-skeleton">
               {[1, 2, 3].map((i) => (
