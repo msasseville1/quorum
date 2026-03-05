@@ -5,10 +5,13 @@ import api from "../api/client";
 import AddFeedModal from "./AddFeedModal";
 import CreateLabModal from "./CreateLabModal";
 import type { Feed, Lab } from "../types";
+import "./Sidebar.css";
 
 export default function Sidebar() {
   const [showAddFeed, setShowAddFeed] = useState(false);
   const [showCreateLab, setShowCreateLab] = useState(false);
+  const [feedsOpen, setFeedsOpen] = useState(true);
+  const [labsOpen, setLabsOpen] = useState(true);
 
   const { data: feedsData } = useQuery<{ feeds: Feed[] }>({
     queryKey: ["feeds"],
@@ -33,7 +36,10 @@ export default function Sidebar() {
     <>
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <h2>ScholarFeed</h2>
+          <NavLink to="/" className="sidebar-brand-link">
+            <span className="sidebar-brand-icon">S</span>
+            <h2 className="sidebar-brand-name">ScholarFeed</h2>
+          </NavLink>
         </div>
 
         <nav className="sidebar-nav">
@@ -45,23 +51,31 @@ export default function Sidebar() {
           </NavLink>
 
           <div className="sidebar-section">
-            <div className="sidebar-section-header">
+            <button className="sidebar-section-header" onClick={() => setFeedsOpen(!feedsOpen)}>
               <span className="sidebar-section-title">My Feeds</span>
-              <button
-                className="add-btn"
-                title="Add Feed"
-                onClick={() => setShowAddFeed(true)}
-              >
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                  <path
-                    fillRule="evenodd"
-                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                    clipRule="evenodd"
-                  />
+              <div className="sidebar-section-right">
+                <button
+                  className="add-btn"
+                  title="Add Feed"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowAddFeed(true);
+                  }}
+                >
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                    <path
+                      fillRule="evenodd"
+                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+                <svg className={`sidebar-chevron ${feedsOpen ? "open" : ""}`} viewBox="0 0 20 20" fill="currentColor" width="12" height="12">
+                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>
-              </button>
-            </div>
-            <div className="sidebar-section-list">
+              </div>
+            </button>
+            <div className={`sidebar-section-list ${feedsOpen ? "expanded" : "collapsed"}`}>
               {feeds.length === 0 && <span className="sidebar-empty">No feeds yet</span>}
               {feeds.map((feed) => (
                 <NavLink
@@ -81,23 +95,31 @@ export default function Sidebar() {
           </div>
 
           <div className="sidebar-section">
-            <div className="sidebar-section-header">
+            <button className="sidebar-section-header" onClick={() => setLabsOpen(!labsOpen)}>
               <span className="sidebar-section-title">Labs</span>
-              <button
-                className="add-btn"
-                title="Create Lab"
-                onClick={() => setShowCreateLab(true)}
-              >
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                  <path
-                    fillRule="evenodd"
-                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                    clipRule="evenodd"
-                  />
+              <div className="sidebar-section-right">
+                <button
+                  className="add-btn"
+                  title="Create Lab"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowCreateLab(true);
+                  }}
+                >
+                  <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                    <path
+                      fillRule="evenodd"
+                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+                <svg className={`sidebar-chevron ${labsOpen ? "open" : ""}`} viewBox="0 0 20 20" fill="currentColor" width="12" height="12">
+                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>
-              </button>
-            </div>
-            <div className="sidebar-section-list">
+              </div>
+            </button>
+            <div className={`sidebar-section-list ${labsOpen ? "expanded" : "collapsed"}`}>
               {labs.length === 0 && <span className="sidebar-empty">No labs yet</span>}
               {labs.map((lab) => (
                 <NavLink
