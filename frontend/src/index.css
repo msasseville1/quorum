@@ -239,7 +239,7 @@ button {
       rgba(255, 255, 255, 0.03) 40px,
       rgba(255, 255, 255, 0.03) 42px
     ),
-    linear-gradient(135deg, #c2410c 0%, #b33d0b 50%, #9a3412 100%);
+    linear-gradient(135deg, #c2410c 0%, #9a3412 50%, #7c2d12 100%);
   display: flex;
   align-items: center;
   justify-content: center;
