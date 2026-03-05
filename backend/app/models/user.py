@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, String, Text
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDMixin
@@ -15,6 +17,9 @@ class User(UUIDMixin, TimestampMixin, Base):
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     zotero_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     zotero_user_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    last_visited_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     subscriptions = relationship("UserSubscription", back_populates="user")
     lab_memberships = relationship("LabMembership", back_populates="user")

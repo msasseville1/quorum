@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,6 +34,9 @@ async def get_paper_timeline(
     db: AsyncSession = Depends(get_db),
 ):
     """Get the unified timeline mixing RSS papers, lab recommendations, and PDF uploads."""
+    # Capture the user's previous last_visited_at before updating
+    previous_visit = current_user.last_visited_at
+
     result = await get_timeline(
         db,
         user_id=current_user.id,
@@ -42,6 +47,15 @@ async def get_paper_timeline(
         is_starred=is_starred,
         exclude_home_hidden=exclude_home_hidden,
     )
+
+    # Update last_visited_at only on first page load (no cursor = fresh visit)
+    if cursor is None:
+        current_user.last_visited_at = datetime.now(timezone.utc)
+        await db.commit()
+
+    # Include previous_visit in response metadata
+    result["last_visited_at"] = previous_visit.isoformat() if previous_visit else None
+
     return TimelineResponse(**result)
 
 

@@ -29,6 +29,7 @@ export default function AllFeedPage() {
     hasNextPage,
     isFetchingNextPage,
     isLoading,
+    lastVisitedAt,
   } = useTimeline(filters);
 
   // Client-side read filtering
@@ -61,6 +62,22 @@ export default function AllFeedPage() {
     () => interleavePapers(displayItems),
     [displayItems]
   );
+
+  // Compute the "new since last visit" divider index in the feed array
+  // The divider appears once, right before the first paper whose timestamp
+  // is at or before lastVisitedAt. Index -1 means no divider needed.
+  const newSinceDividerIndex = useMemo(() => {
+    if (!lastVisitedAt || feed.length === 0) return -1;
+    const visitDate = new Date(lastVisitedAt);
+    for (let i = 0; i < feed.length; i++) {
+      const paperTime = feed[i].timestamp || feed[i].published_at;
+      if (paperTime && new Date(paperTime) <= visitDate) {
+        // Only show divider if there is at least one "new" paper before it
+        return i > 0 ? i : -1;
+      }
+    }
+    return -1;
+  }, [lastVisitedAt, feed]);
 
   // Show featured section only when no filters active and hiding read items
   const isDefaultView = sourceType === "" && starredStatus === "" && !showRead;
@@ -281,8 +298,15 @@ export default function AllFeedPage() {
             <h2 className="section-heading section-heading-feed">All papers</h2>
           )}
           <div className={`paper-list ${viewMode === "compact" ? "paper-list-compact" : ""}`}>
-            {feed.map((paper) => (
-              <PaperCard key={paper.id} paper={paper} />
+            {feed.map((paper, index) => (
+              <div key={paper.id}>
+                {index === newSinceDividerIndex && (
+                  <div className="new-since-divider">
+                    <span>New since your last visit</span>
+                  </div>
+                )}
+                <PaperCard paper={paper} />
+              </div>
             ))}
           </div>
         </>

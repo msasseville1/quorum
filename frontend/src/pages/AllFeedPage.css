@@ -114,6 +114,30 @@
   color: var(--color-text-inverse);
 }
 
+/* ===== "New Since Last Visit" Divider ===== */
+.new-since-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  margin: 4px 0;
+}
+
+.new-since-divider::before,
+.new-since-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-primary-subtle);
+}
+
+.new-since-divider span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 640px) {
   .featured-grid {

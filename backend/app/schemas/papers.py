@@ -43,6 +43,7 @@ class TimelineResponse(BaseModel):
     items: list[TimelineItem]
     next_cursor: str | None = None
     has_more: bool = False
+    last_visited_at: str | None = None
 
 
 class PaperStateUpdate(BaseModel):

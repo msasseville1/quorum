@@ -6,6 +6,7 @@ interface TimelineResponse {
   items: Paper[];
   next_cursor: string | null;
   has_more: boolean;
+  last_visited_at: string | null;
 }
 
 interface TimelineFilters {
@@ -36,8 +37,12 @@ export function useTimeline(filters: TimelineFilters = {}) {
 
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
 
+  // last_visited_at comes from the first page response only (fresh visit)
+  const lastVisitedAt = query.data?.pages[0]?.last_visited_at ?? null;
+
   return {
     ...query,
     items,
+    lastVisitedAt,
   };
 }
