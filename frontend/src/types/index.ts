@@ -27,14 +27,14 @@ export interface Paper {
   doi: string | null;
   url: string | null;
   published_at: string | null;
-  source_type: "rss" | "recommendation" | "pdf_upload";
-  source_name: string;
+  source_type?: "rss" | "recommendation" | "pdf_upload";
+  source_name?: string;
   is_read: boolean;
   is_starred: boolean;
   recommended_by?: string;
   recommendation_note?: string;
   pdf_id?: string;
-  timestamp: string;
+  timestamp?: string;
 }
 
 export interface Lab {

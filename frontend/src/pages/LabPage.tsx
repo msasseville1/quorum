@@ -122,18 +122,6 @@ export default function LabPage() {
   // Use timeline for feed tab — show all items (the timeline already includes lab content)
   const { items: timelineItems, isLoading: timelineLoading } = useTimeline();
 
-  // Filter timeline items to only those belonging to this lab.
-  // RSS papers have source_name = feed title, not the lab name.
-  // Recommendations/PDFs have source_name like "LabName > Recommendation".
-  const labName = lab?.name ?? "";
-  const labFeedTitles = new Set(labFeeds.map((f) => f.title));
-  const labFeedItems = timelineItems.filter(
-    (item) =>
-      labFeedTitles.has(item.source_name ?? "") ||
-      item.source_name === labName ||
-      (item.source_name ?? "").startsWith(labName + " ")
-  );
-
   // Fetch recommendations
   const { data: recsData, isLoading: recsLoading } = useQuery<{ recommendations: Recommendation[] }>({
     queryKey: ["lab-recommendations", labId],
@@ -148,6 +136,18 @@ export default function LabPage() {
   const members = membersData?.members ?? [];
   const labFeeds = labFeedsData?.feeds ?? [];
   const userFeeds = userFeedsData?.feeds ?? [];
+
+  // Filter timeline items to only those belonging to this lab.
+  // RSS papers have source_name = feed title, not the lab name.
+  // Recommendations/PDFs have source_name like "LabName > Recommendation".
+  const labName = lab?.name ?? "";
+  const labFeedTitles = new Set(labFeeds.map((f) => f.title));
+  const labFeedItems = timelineItems.filter(
+    (item) =>
+      labFeedTitles.has(item.source_name ?? "") ||
+      item.source_name === labName ||
+      (item.source_name ?? "").startsWith(labName + " ")
+  );
   // Feeds the user subscribes to that are NOT already in this lab
   const labFeedIds = new Set(labFeeds.map((f) => f.id));
   const availableFeeds = userFeeds.filter((f) => !labFeedIds.has(f.id));
