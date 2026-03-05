@@ -129,28 +129,31 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
     return feed
 
 
-async def list_user_feeds(db: AsyncSession, user_id: uuid.UUID) -> list[Feed]:
-    """Return all feeds the user is subscribed to."""
+async def list_user_feeds(
+    db: AsyncSession, user_id: uuid.UUID
+) -> list[tuple[Feed, UserSubscription]]:
+    """Return all feeds the user is subscribed to, with subscription data."""
     result = await db.execute(
-        select(Feed)
+        select(Feed, UserSubscription)
         .join(UserSubscription, UserSubscription.feed_id == Feed.id)
         .where(UserSubscription.user_id == user_id)
         .order_by(Feed.title)
     )
-    return list(result.scalars().all())
+    return list(result.all())
 
 
 async def get_feed(
     db: AsyncSession, user_id: uuid.UUID, feed_id: uuid.UUID
-) -> Feed:
-    """Return a single feed, verifying the user is subscribed."""
+) -> tuple[Feed, UserSubscription]:
+    """Return a single feed and its subscription, verifying the user is subscribed."""
     sub_result = await db.execute(
         select(UserSubscription).where(
             UserSubscription.user_id == user_id,
             UserSubscription.feed_id == feed_id,
         )
     )
-    if not sub_result.scalar_one_or_none():
+    subscription = sub_result.scalar_one_or_none()
+    if not subscription:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Feed not found or not subscribed",
@@ -163,7 +166,7 @@ async def get_feed(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Feed not found",
         )
-    return feed
+    return feed, subscription
 
 
 async def update_feed(
@@ -171,10 +174,11 @@ async def update_feed(
     user_id: uuid.UUID,
     feed_id: uuid.UUID,
     updates: dict,
-) -> Feed:
+) -> tuple[Feed, UserSubscription]:
     """Update a feed's mutable fields, verifying the user is subscribed.
 
-    Allowed fields: title, url, poll_interval.
+    Feed-level fields: title, url, poll_interval.
+    Subscription-level fields: exclude_from_home.
     If url changes, checks for uniqueness against existing feeds.
     """
     # Verify subscription
@@ -184,7 +188,8 @@ async def update_feed(
             UserSubscription.feed_id == feed_id,
         )
     )
-    if not sub_result.scalar_one_or_none():
+    subscription = sub_result.scalar_one_or_none()
+    if not subscription:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Feed not found or not subscribed",
@@ -199,25 +204,30 @@ async def update_feed(
             detail="Feed not found",
         )
 
-    allowed_fields = {"title", "url", "poll_interval"}
+    feed_fields = {"title", "url", "poll_interval"}
+    subscription_fields = {"exclude_from_home"}
+
     for field, value in updates.items():
-        if value is None or field not in allowed_fields:
+        if value is None:
             continue
 
-        # If the URL is changing, check for conflicts
-        if field == "url" and value != feed.url:
-            existing = await db.execute(select(Feed).where(Feed.url == value))
-            if existing.scalar_one_or_none():
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="A feed with this URL already exists",
-                )
-
-        setattr(feed, field, value)
+        if field in subscription_fields:
+            setattr(subscription, field, value)
+        elif field in feed_fields:
+            # If the URL is changing, check for conflicts
+            if field == "url" and value != feed.url:
+                existing = await db.execute(select(Feed).where(Feed.url == value))
+                if existing.scalar_one_or_none():
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="A feed with this URL already exists",
+                    )
+            setattr(feed, field, value)
 
     await db.commit()
     await db.refresh(feed)
-    return feed
+    await db.refresh(subscription)
+    return feed, subscription
 
 
 async def unsubscribe(db: AsyncSession, user_id: uuid.UUID, feed_id: uuid.UUID) -> None:

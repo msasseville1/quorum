@@ -12,6 +12,7 @@ class FeedUpdate(BaseModel):
     title: str | None = None
     url: str | None = None
     poll_interval: int | None = None
+    exclude_from_home: bool | None = None
 
 
 class FeedResponse(BaseModel):
@@ -23,6 +24,7 @@ class FeedResponse(BaseModel):
     last_polled_at: datetime | None = None
     error_count: int = 0
     poll_interval: int = 15
+    exclude_from_home: bool = False
 
     model_config = {"from_attributes": True}
 

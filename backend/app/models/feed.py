@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -34,6 +34,9 @@ class UserSubscription(UUIDMixin, TimestampMixin, Base):
     )
     feed_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("feeds.id", ondelete="CASCADE")
+    )
+    exclude_from_home: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false"
     )
 
     user = relationship("User", back_populates="subscriptions")

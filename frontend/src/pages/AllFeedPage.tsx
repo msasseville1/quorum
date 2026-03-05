@@ -16,9 +16,11 @@ export default function AllFeedPage() {
   const queryClient = useQueryClient();
 
   // Always fetch ALL papers — read filtering is client-side only
+  // exclude_home_hidden filters out feeds the user marked as hidden
   const filters = {
     source_type: sourceType || undefined,
     is_starred: starredStatus === "starred" ? true : undefined,
+    exclude_home_hidden: true,
   };
 
   const {

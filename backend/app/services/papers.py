@@ -99,6 +99,7 @@ async def _query_rss_items(
     lab_ids: list[uuid.UUID],
     cursor: datetime | None,
     limit: int,
+    exclude_home_hidden: bool = False,
 ) -> list[dict]:
     """Query RSS papers from user's personal subscriptions AND lab subscriptions."""
     # Get feed IDs from personal subscriptions
@@ -128,6 +129,14 @@ async def _query_rss_items(
         .where(Paper.feed_id.in_(all_feed_ids_q))
         .where(Paper.published_at.is_not(None))
     )
+
+    # Exclude feeds the user has marked as hidden from home
+    if exclude_home_hidden:
+        hidden_feeds = select(UserSubscription.feed_id).where(
+            UserSubscription.user_id == user_id,
+            UserSubscription.exclude_from_home == True,  # noqa: E712
+        )
+        query = query.where(Paper.feed_id.notin_(hidden_feeds))
 
     if cursor:
         query = query.where(Paper.published_at < cursor)
@@ -310,6 +319,7 @@ async def get_timeline(
     source_type: str | None = None,
     is_read: bool | None = None,
     is_starred: bool | None = None,
+    exclude_home_hidden: bool = False,
 ) -> dict:
     """Build a unified timeline from RSS papers, lab recommendations, and PDF uploads.
 
@@ -330,7 +340,10 @@ async def get_timeline(
 
     # Query each source (skip if filtered to a different source_type)
     if source_type is None or source_type == "rss":
-        rss_items = await _query_rss_items(db, user_id, lab_ids, cursor_dt, fetch_limit)
+        rss_items = await _query_rss_items(
+            db, user_id, lab_ids, cursor_dt, fetch_limit,
+            exclude_home_hidden=exclude_home_hidden,
+        )
         all_items.extend(rss_items)
 
     if source_type is None or source_type == "recommendation":

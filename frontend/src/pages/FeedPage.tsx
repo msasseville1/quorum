@@ -27,6 +27,7 @@ export default function FeedPage() {
   const [saveMsg, setSaveMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showUnsubConfirm, setShowUnsubConfirm] = useState(false);
   const [showRead, setShowRead] = useState(false);
+  const [editExcludeFromHome, setEditExcludeFromHome] = useState(false);
 
   const { data: feedData } = useQuery<Feed>({
     queryKey: ["feed", feedId],
@@ -53,17 +54,19 @@ export default function FeedPage() {
       setEditTitle(feedData.title);
       setEditUrl(feedData.url);
       setEditPollInterval(feedData.poll_interval);
+      setEditExcludeFromHome(feedData.exclude_from_home);
     }
   }, [feedData]);
 
   const updateFeedMutation = useMutation({
-    mutationFn: async (body: { title?: string; url?: string; poll_interval?: number }) => {
+    mutationFn: async (body: { title?: string; url?: string; poll_interval?: number; exclude_from_home?: boolean }) => {
       const res = await api.patch(`/feeds/${feedId}`, body);
       return res.data;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["feed", feedId] });
       void queryClient.invalidateQueries({ queryKey: ["feeds"] });
+      void queryClient.invalidateQueries({ queryKey: ["timeline"] });
       setSaveMsg({ type: "success", text: "Settings saved" });
       setTimeout(() => setSaveMsg(null), 3000);
     },
@@ -85,6 +88,7 @@ export default function FeedPage() {
     if (editTitle !== feedData?.title) updates.title = editTitle;
     if (editUrl !== feedData?.url) updates.url = editUrl;
     if (editPollInterval !== feedData?.poll_interval) updates.poll_interval = editPollInterval;
+    if (editExcludeFromHome !== feedData?.exclude_from_home) updates.exclude_from_home = editExcludeFromHome;
     if (Object.keys(updates).length === 0) {
       setSaveMsg({ type: "success", text: "No changes to save" });
       setTimeout(() => setSaveMsg(null), 3000);
@@ -165,6 +169,20 @@ export default function FeedPage() {
                 <option value={360}>Every 6 hours</option>
                 <option value={1440}>Every 24 hours</option>
               </select>
+            </div>
+
+            <div className="feed-settings-field">
+              <label className="feed-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={editExcludeFromHome}
+                  onChange={(e) => setEditExcludeFromHome(e.target.checked)}
+                />
+                <span>Hide from home feed</span>
+              </label>
+              <span className="feed-settings-hint">
+                Papers from this source won't appear on your main feed
+              </span>
             </div>
 
             <div className="feed-settings-readonly">

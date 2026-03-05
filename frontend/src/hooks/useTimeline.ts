@@ -12,6 +12,7 @@ interface TimelineFilters {
   source_type?: string;
   is_read?: boolean;
   is_starred?: boolean;
+  exclude_home_hidden?: boolean;
 }
 
 export function useTimeline(filters: TimelineFilters = {}) {
@@ -23,6 +24,7 @@ export function useTimeline(filters: TimelineFilters = {}) {
       if (filters.source_type) params.source_type = filters.source_type;
       if (filters.is_read !== undefined) params.is_read = String(filters.is_read);
       if (filters.is_starred !== undefined) params.is_starred = String(filters.is_starred);
+      if (filters.exclude_home_hidden) params.exclude_home_hidden = "true";
 
       const res = await api.get("/papers/timeline", { params });
       return res.data as TimelineResponse;

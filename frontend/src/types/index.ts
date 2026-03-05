@@ -17,6 +17,7 @@ export interface Feed {
   last_polled_at: string | null;
   error_count: number;
   poll_interval: number;
+  exclude_from_home: boolean;
 }
 
 export interface Paper {

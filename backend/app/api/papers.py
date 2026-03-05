@@ -27,6 +27,7 @@ async def get_paper_timeline(
     source_type: str | None = Query(default=None, description="Filter: rss, recommendation, pdf_upload"),
     is_read: bool | None = Query(default=None, description="Filter by read state"),
     is_starred: bool | None = Query(default=None, description="Filter by starred state"),
+    exclude_home_hidden: bool = Query(default=False, description="Exclude feeds marked as hidden from home"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -39,6 +40,7 @@ async def get_paper_timeline(
         source_type=source_type,
         is_read=is_read,
         is_starred=is_starred,
+        exclude_home_hidden=exclude_home_hidden,
     )
     return TimelineResponse(**result)
 

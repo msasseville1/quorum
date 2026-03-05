@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.db import get_db
+from app.models.feed import Feed, UserSubscription
 from app.models.user import User
 from app.schemas.feeds import (
     FeedCreate,
@@ -25,13 +26,21 @@ from app.services.opml import generate_opml, parse_opml
 router = APIRouter(prefix="/api/feeds", tags=["feeds"])
 
 
+def _build_feed_response(feed: Feed, subscription: UserSubscription) -> FeedResponse:
+    """Build a FeedResponse from a Feed and its UserSubscription."""
+    response = FeedResponse.model_validate(feed)
+    response.exclude_from_home = subscription.exclude_from_home
+    return response
+
+
 @router.get("", response_model=FeedListResponse)
 async def get_feeds(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List all feeds the current user is subscribed to."""
-    feeds = await list_user_feeds(db, current_user.id)
+    feed_pairs = await list_user_feeds(db, current_user.id)
+    feeds = [_build_feed_response(feed, sub) for feed, sub in feed_pairs]
     return FeedListResponse(feeds=feeds)
 
 
@@ -84,10 +93,10 @@ async def export_opml(
     db: AsyncSession = Depends(get_db),
 ):
     """Export user's feed subscriptions as OPML."""
-    feeds = await list_user_feeds(db, current_user.id)
+    feed_pairs = await list_user_feeds(db, current_user.id)
     feed_dicts = [
-        {"title": f.title, "url": f.url, "description": f.description}
-        for f in feeds
+        {"title": feed.title, "url": feed.url, "description": feed.description}
+        for feed, _sub in feed_pairs
     ]
     xml = generate_opml(feed_dicts)
     return RawResponse(
@@ -104,8 +113,8 @@ async def get_feed_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single feed by ID."""
-    feed = await get_feed(db, current_user.id, feed_id)
-    return feed
+    feed, subscription = await get_feed(db, current_user.id, feed_id)
+    return _build_feed_response(feed, subscription)
 
 
 @router.patch("/{feed_id}", response_model=FeedResponse)
@@ -116,10 +125,10 @@ async def update_feed_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Update feed settings."""
-    feed = await update_feed(
+    feed, subscription = await update_feed(
         db, current_user.id, feed_id, body.model_dump(exclude_unset=True)
     )
-    return feed
+    return _build_feed_response(feed, subscription)
 
 
 @router.delete("/{feed_id}", status_code=status.HTTP_204_NO_CONTENT)

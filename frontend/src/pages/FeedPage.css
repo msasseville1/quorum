@@ -78,6 +78,27 @@
   color: var(--color-text-secondary);
 }
 
+.feed-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.feed-checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.feed-settings-hint {
+  font-size: 12px;
+  color: var(--color-text-tertiary, var(--color-text-secondary));
+  padding-left: 24px;
+}
+
 /* ===== Read-only Info ===== */
 .feed-settings-readonly {
   display: flex;
