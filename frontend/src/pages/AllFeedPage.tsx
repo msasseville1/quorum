@@ -41,6 +41,21 @@ export default function AllFeedPage() {
     [items, showRead]
   );
 
+  // Positive framing: count unread papers published in the last 24 hours
+  const newTodayCount = useMemo(() => {
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return items.filter(
+      (p) => !p.is_read && p.published_at && new Date(p.published_at) > oneDayAgo
+    ).length;
+  }, [items]);
+
+  // Subtitle text — positive framing instead of "X unread of Y papers"
+  const subtitle = newTodayCount > 0
+    ? `${newTodayCount} new today`
+    : unreadCount > 0
+      ? `${unreadCount} to read`
+      : null;
+
   // Source-diversified interleaving on filtered items
   const { featured, feed } = useMemo(
     () => interleavePapers(displayItems),
@@ -100,8 +115,8 @@ export default function AllFeedPage() {
         <div className="page-header-text">
           <h1 className="page-title">All Feed</h1>
           <p className="page-subtitle">
-            {!isLoading && items.length > 0
-              ? `${unreadCount} unread of ${items.length} papers`
+            {!isLoading && items.length > 0 && subtitle
+              ? subtitle
               : "Your research feed"}
           </p>
         </div>
