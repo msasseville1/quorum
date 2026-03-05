@@ -9,6 +9,8 @@ interface FilterBarProps {
   onReadStatusChange: (value: string) => void;
   starredStatus: string;
   onStarredStatusChange: (value: string) => void;
+  /** Called when mark-all-read succeeds — parent can trigger exit animations */
+  onMarkAllRead?: () => void;
 }
 
 export default function FilterBar({
@@ -18,6 +20,7 @@ export default function FilterBar({
   onReadStatusChange,
   starredStatus,
   onStarredStatusChange,
+  onMarkAllRead,
 }: FilterBarProps) {
   const queryClient = useQueryClient();
 
@@ -30,7 +33,12 @@ export default function FilterBar({
       return api.post("/papers/mark-all-read", null, { params });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      if (onMarkAllRead) {
+        // Let parent handle exit animation before query invalidation
+        onMarkAllRead();
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      }
     },
   });
 

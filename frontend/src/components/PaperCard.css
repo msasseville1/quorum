@@ -232,3 +232,90 @@
 .zotero-dropdown-item:hover {
   background: var(--color-surface-inset);
 }
+
+/* ===== Exit Animation ===== */
+/* Graceful exit when card is marked read while unread filter is active.
+   Three phases: check-flash → slide/fade → height collapse.
+   The card "files itself away" rather than disappearing instantly. */
+
+.paper-card.is-exiting {
+  animation: paperCardExit 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Brief "marked as read" flash — checkmark accent before exit */
+.paper-card.is-exiting::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  right: var(--space-5);
+  transform: translateY(-50%);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-primary);
+  opacity: 0;
+  animation: checkFlash 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  z-index: 2;
+}
+
+@keyframes checkFlash {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+  }
+  30% {
+    opacity: 0.8;
+    transform: translateY(-50%) scale(1);
+  }
+  60% {
+    opacity: 0;
+    transform: translateY(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes paperCardExit {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    max-height: 500px;
+    margin-bottom: 0;
+    border-left-width: 4px;
+  }
+  /* Phase 1: Slide left + fade while card is still visible */
+  50% {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.97);
+    max-height: 500px;
+    margin-bottom: 0;
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-5);
+    border-left-width: 4px;
+  }
+  /* Phase 2: Collapse height — card already invisible, remaining items glide up */
+  100% {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.97);
+    max-height: 0;
+    margin-bottom: -12px; /* compensate for flex gap */
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+  }
+}
+
+/* Prevent hover effects during exit */
+.paper-card.is-exiting:hover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
