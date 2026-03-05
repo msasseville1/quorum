@@ -1,16 +1,13 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTimeline } from "../hooks/useTimeline";
 import PaperCard from "../components/PaperCard";
 import FilterBar from "../components/FilterBar";
 
 export default function AllFeedPage() {
-  const queryClient = useQueryClient();
   const [sourceType, setSourceType] = useState("");
   const [readStatus, setReadStatus] = useState("");
   const [starredStatus, setStarredStatus] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "compact">("card");
-  const [exitingAll, setExitingAll] = useState(false);
 
   const filters = {
     source_type: sourceType || undefined,
@@ -25,19 +22,6 @@ export default function AllFeedPage() {
     isFetchingNextPage,
     isLoading,
   } = useTimeline(filters);
-
-  // Handle mark-all-read with cascade exit animation
-  const handleMarkAllRead = useCallback(() => {
-    if (readStatus === "unread" && items.length > 0) {
-      setExitingAll(true);
-      // Wait for the longest animation (last card delay + animation duration)
-      const totalDuration = Math.min(items.length * 60, 800) + 650;
-      setTimeout(() => {
-        void queryClient.invalidateQueries({ queryKey: ["timeline"] });
-        setExitingAll(false);
-      }, totalDuration);
-    }
-  }, [readStatus, items.length, queryClient]);
 
   // Infinite scroll with IntersectionObserver
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -107,7 +91,6 @@ export default function AllFeedPage() {
         onReadStatusChange={setReadStatus}
         starredStatus={starredStatus}
         onStarredStatusChange={setStarredStatus}
-        onMarkAllRead={handleMarkAllRead}
       />
 
       {isLoading && (
@@ -133,14 +116,8 @@ export default function AllFeedPage() {
       )}
 
       <div className={`paper-list ${viewMode === "compact" ? "paper-list-compact" : ""}`}>
-        {items.map((paper, index) => (
-          <PaperCard
-            key={paper.id}
-            paper={paper}
-            filterActive={readStatus === "unread"}
-            forceExit={exitingAll}
-            exitDelay={exitingAll ? Math.min(index * 60, 800) : 0}
-          />
+        {items.map((paper) => (
+          <PaperCard key={paper.id} paper={paper} />
         ))}
       </div>
 

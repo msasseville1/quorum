@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
 import { timeAgo } from "../utils/timeAgo";
@@ -7,52 +7,12 @@ import "./PaperCard.css";
 
 interface PaperCardProps {
   paper: Paper;
-  /** True when unread filter is active — enables exit animation on read */
-  filterActive?: boolean;
-  /** Force this card into exit state (used by mark-all-read cascade) */
-  forceExit?: boolean;
-  /** Stagger delay in ms for cascade exits */
-  exitDelay?: number;
 }
 
-export default function PaperCard({
-  paper,
-  filterActive = false,
-  forceExit = false,
-  exitDelay = 0,
-}: PaperCardProps) {
+export default function PaperCard({ paper }: PaperCardProps) {
   const queryClient = useQueryClient();
   const [zoteroOpen, setZoteroOpen] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const visibilityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
-
-  // Invalidate queries after exit animation completes
-  const handleExitComplete = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: ["timeline"] });
-    void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
-  }, [queryClient]);
-
-  // Handle forceExit from parent (mark-all-read cascade)
-  useEffect(() => {
-    if (forceExit && !isExiting) {
-      setIsExiting(true);
-    }
-  }, [forceExit, isExiting]);
-
-  // Disconnect observer when exiting
-  useEffect(() => {
-    if (isExiting && observerRef.current) {
-      observerRef.current.disconnect();
-      observerRef.current = null;
-    }
-    if (isExiting && visibilityTimerRef.current) {
-      clearTimeout(visibilityTimerRef.current);
-      visibilityTimerRef.current = null;
-    }
-  }, [isExiting]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -66,56 +26,7 @@ export default function PaperCard({
     return () => document.removeEventListener("mousedown", handleClick);
   }, [zoteroOpen]);
 
-  // Auto-mark-as-read via IntersectionObserver
-  useEffect(() => {
-    if (paper.is_read || isExiting) return;
-    const el = cardRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            // Start 2-second timer when 75%+ visible
-            visibilityTimerRef.current = setTimeout(() => {
-              void api
-                .patch(`/papers/${paper.id}/state`, { is_read: true })
-                .then(() => {
-                  if (filterActive) {
-                    // Animate exit instead of instant removal
-                    setIsExiting(true);
-                  } else {
-                    void queryClient.invalidateQueries({ queryKey: ["timeline"] });
-                    void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
-                  }
-                });
-            }, 2000);
-          } else {
-            // Scrolled away -- clear timer
-            if (visibilityTimerRef.current) {
-              clearTimeout(visibilityTimerRef.current);
-              visibilityTimerRef.current = null;
-            }
-          }
-        }
-      },
-      { threshold: 0.75 },
-    );
-
-    observerRef.current = observer;
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      observerRef.current = null;
-      if (visibilityTimerRef.current) {
-        clearTimeout(visibilityTimerRef.current);
-        visibilityTimerRef.current = null;
-      }
-    };
-  }, [paper.id, paper.is_read, queryClient, filterActive, isExiting]);
-
-  // Star mutation with optimistic update
+  // Star mutation
   const starMutation = useMutation({
     mutationFn: () =>
       api.patch(`/papers/${paper.id}/state`, { is_starred: !paper.is_starred }),
@@ -129,20 +40,15 @@ export default function PaperCard({
     },
   });
 
-  // Read mutation — animated exit when unread filter is active
+  // Read mutation
   const readMutation = useMutation({
     mutationFn: () =>
       api.patch(`/papers/${paper.id}/state`, { is_read: !paper.is_read }),
-    onSuccess: () => {
-      if (!paper.is_read && filterActive) {
-        // Marking as read with unread filter → animate exit
-        setIsExiting(true);
-      } else {
-        void queryClient.invalidateQueries({ queryKey: ["timeline"] });
-        void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
-      }
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["timeline"] });
+      await queryClient.cancelQueries({ queryKey: ["feed-papers"] });
     },
-    onError: () => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["timeline"] });
       void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
     },
@@ -188,23 +94,13 @@ export default function PaperCard({
   const cardClass = [
     "paper-card",
     paper.is_read ? "is-read" : "",
-    isExiting ? "is-exiting" : "",
     sourceClass,
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div
-      className={cardClass}
-      ref={cardRef}
-      style={isExiting && exitDelay > 0 ? { animationDelay: `${exitDelay}ms` } : undefined}
-      onAnimationEnd={(e) => {
-        if (e.animationName === "paperCardExit") {
-          handleExitComplete();
-        }
-      }}
-    >
+    <div className={cardClass}>
       <div className="paper-source-line">
         {renderSourceTag()}
         <span className="paper-timestamp">
