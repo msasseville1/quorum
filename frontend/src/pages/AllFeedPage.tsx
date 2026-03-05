@@ -1,11 +1,13 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useTimeline } from "../hooks/useTimeline";
+import { interleavePapers } from "../utils/interleavePapers";
 import PaperCard from "../components/PaperCard";
 import FilterBar from "../components/FilterBar";
+import "./AllFeedPage.css";
 
 export default function AllFeedPage() {
   const [sourceType, setSourceType] = useState("");
-  const [readStatus, setReadStatus] = useState("unread");
+  const [readStatus, setReadStatus] = useState("");
   const [starredStatus, setStarredStatus] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "compact">("card");
 
@@ -22,6 +24,17 @@ export default function AllFeedPage() {
     isFetchingNextPage,
     isLoading,
   } = useTimeline(filters);
+
+  // Source-diversified interleaving
+  const { featured, feed } = useMemo(() => interleavePapers(items), [items]);
+
+  // Show featured section only when no filters are active
+  const isDefaultView = readStatus === "" && sourceType === "" && starredStatus === "";
+  const showFeatured = isDefaultView && featured.length > 1;
+
+  // Empty state logic
+  const isFilteredEmpty = !isLoading && items.length === 0 && !isDefaultView;
+  const isTrulyEmpty = !isLoading && items.length === 0 && isDefaultView;
 
   // Infinite scroll with IntersectionObserver
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -93,6 +106,7 @@ export default function AllFeedPage() {
         onStarredStatusChange={setStarredStatus}
       />
 
+      {/* Loading skeleton */}
       {isLoading && (
         <div className="timeline-skeleton">
           {[1, 2, 3].map((i) => (
@@ -106,7 +120,35 @@ export default function AllFeedPage() {
         </div>
       )}
 
-      {!isLoading && items.length === 0 && (
+      {/* "All caught up" — filter active but nothing matches */}
+      {isFilteredEmpty && (
+        <div className="all-caught-up">
+          <div className="all-caught-up-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+          <h3>All caught up!</h3>
+          <p>Nothing matches your current filters.</p>
+          <button
+            className="all-caught-up-btn"
+            onClick={() => {
+              setReadStatus("");
+              setSourceType("");
+              setStarredStatus("");
+            }}
+          >
+            Show all papers
+          </button>
+        </div>
+      )}
+
+      {/* Truly empty — no subscriptions at all */}
+      {isTrulyEmpty && (
         <div className="timeline-empty">
           <p>No papers yet</p>
           <p className="timeline-empty-sub">
@@ -115,11 +157,31 @@ export default function AllFeedPage() {
         </div>
       )}
 
-      <div className={`paper-list ${viewMode === "compact" ? "paper-list-compact" : ""}`}>
-        {items.map((paper) => (
-          <PaperCard key={paper.id} paper={paper} />
-        ))}
-      </div>
+      {/* Featured section — newest from each source, default view only */}
+      {!isLoading && showFeatured && (
+        <section className="featured-section">
+          <h2 className="section-heading">Latest from your sources</h2>
+          <div className="featured-grid">
+            {featured.map((paper) => (
+              <PaperCard key={paper.id} paper={paper} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Main interleaved feed */}
+      {!isLoading && feed.length > 0 && (
+        <>
+          {showFeatured && (
+            <h2 className="section-heading section-heading-feed">All papers</h2>
+          )}
+          <div className={`paper-list ${viewMode === "compact" ? "paper-list-compact" : ""}`}>
+            {feed.map((paper) => (
+              <PaperCard key={paper.id} paper={paper} />
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Infinite scroll sentinel */}
       {hasNextPage && (

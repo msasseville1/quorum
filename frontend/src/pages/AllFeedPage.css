@@ -1,0 +1,116 @@
+/* ===== Featured Section ===== */
+.featured-section {
+  margin-bottom: var(--space-6);
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+/* 1 card: single full-width column */
+.featured-grid:has(> :nth-child(1):last-child) {
+  grid-template-columns: 1fr;
+}
+
+/* 3 cards: third spans full width, centered */
+.featured-grid:has(> :nth-child(3):last-child) > :last-child {
+  grid-column: 1 / -1;
+  max-width: 50%;
+  justify-self: center;
+}
+
+/* Featured cards get elevated styling */
+.featured-grid .paper-card {
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border);
+}
+
+.featured-grid .paper-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* ===== Section Headings ===== */
+.section-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+  letter-spacing: -0.01em;
+}
+
+.section-heading-feed {
+  margin-top: var(--space-2);
+}
+
+/* ===== "All Caught Up" Empty State ===== */
+.all-caught-up {
+  text-align: center;
+  padding: var(--space-12) var(--space-6);
+}
+
+.all-caught-up-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--border-radius-full);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.all-caught-up-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.all-caught-up h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.all-caught-up p {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.all-caught-up-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-family: var(--font-body);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-md);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.all-caught-up-btn:hover {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .featured-grid:has(> :nth-child(3):last-child) > :last-child {
+    max-width: 100%;
+  }
+}
