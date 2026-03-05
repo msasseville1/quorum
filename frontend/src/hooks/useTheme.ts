@@ -11,7 +11,7 @@ function getResolvedTheme(preference: Theme): "light" | "dark" {
   return preference === "system" ? getSystemTheme() : preference;
 }
 
-const STORAGE_KEY = "scholarfeed-theme";
+const STORAGE_KEY = "lector-theme";
 
 export function useTheme() {
   const [preference, setPreference] = useState<Theme>(() => {

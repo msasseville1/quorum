@@ -143,7 +143,7 @@ export default function AddFeedModal({ onClose }: AddFeedModalProps) {
     const downloadUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = downloadUrl;
-    a.download = "scholarfeed-subscriptions.opml";
+    a.download = "lector-subscriptions.opml";
     a.click();
     URL.revokeObjectURL(downloadUrl);
   }

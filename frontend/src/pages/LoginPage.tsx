@@ -75,9 +75,9 @@ export default function LoginPage() {
       {/* Brand Panel */}
       <div className="login-brand-panel">
         <div className="login-brand-content">
-          <div className="login-brand-icon">S</div>
-          <h1 className="login-brand-title">ScholarFeed</h1>
-          <p className="login-brand-tagline">Your research, organized.</p>
+          <div className="login-brand-icon">L</div>
+          <h1 className="login-brand-title">Lector</h1>
+          <p className="login-brand-tagline">Research reading, refined.</p>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ export default function LoginPage() {
           </h2>
           <p className="login-subheading">
             {isRegister
-              ? "Join your lab on ScholarFeed"
+              ? "Join your lab on Lector"
               : "Sign in to continue reading"}
           </p>
 

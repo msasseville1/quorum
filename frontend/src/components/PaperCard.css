@@ -4,9 +4,10 @@
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-md);
   padding: var(--space-5) var(--space-6);
-  transition: box-shadow var(--transition-base), opacity var(--transition-slow), border-color var(--transition-fast);
-  border-left: 3px solid transparent;
+  transition: box-shadow var(--transition-base), transform var(--transition-base), background var(--transition-base), border-color var(--transition-fast);
+  border-left: 4px solid transparent;
   position: relative;
+  box-shadow: var(--shadow-sm);
 }
 
 /* Left border accent by source type */
@@ -24,14 +25,38 @@
 
 .paper-card:hover {
   box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
+/* Read state: subtle muting instead of aggressive opacity */
 .paper-card.is-read {
-  opacity: 0.55;
+  background: var(--color-bg);
+  border-color: var(--color-border-subtle);
+}
+
+.paper-card.is-read .paper-title a {
+  color: var(--color-text-tertiary);
+}
+
+.paper-card.is-read .paper-authors {
+  color: var(--color-text-tertiary);
+}
+
+.paper-card.is-read .paper-abstract {
+  color: var(--color-text-tertiary);
+}
+
+.paper-card.is-read .paper-source-tag {
+  opacity: 0.6;
 }
 
 .paper-card.is-read:hover {
-  opacity: 0.8;
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.paper-card.is-read:hover .paper-title a {
+  color: var(--color-text-secondary);
 }
 
 /* Source line with tag + timestamp */
@@ -49,10 +74,11 @@
   font-size: var(--text-xs);
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-full);
   line-height: 1.4;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  transition: opacity var(--transition-fast);
 }
 
 .paper-source-tag.source-rss {
@@ -93,10 +119,6 @@
 
 .paper-title a:hover {
   color: var(--color-primary);
-}
-
-.paper-card.is-read .paper-title a {
-  color: var(--color-text-secondary);
 }
 
 /* Authors */
@@ -159,6 +181,7 @@
 .paper-action-btn:hover {
   color: var(--color-text);
   border-color: var(--color-text-secondary);
+  background: var(--color-surface-inset);
 }
 
 .paper-action-btn.active {

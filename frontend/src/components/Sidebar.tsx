@@ -37,8 +37,8 @@ export default function Sidebar() {
       <aside className="sidebar">
         <div className="sidebar-logo">
           <NavLink to="/" className="sidebar-brand-link">
-            <span className="sidebar-brand-icon">S</span>
-            <h2 className="sidebar-brand-name">ScholarFeed</h2>
+            <span className="sidebar-brand-icon">L</span>
+            <h2 className="sidebar-brand-name">Lector</h2>
           </NavLink>
         </div>
 
