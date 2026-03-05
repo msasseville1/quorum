@@ -2,9 +2,9 @@
 .filter-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  margin-bottom: 16px;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  margin-bottom: var(--space-4);
   flex-wrap: wrap;
 }
 
@@ -12,21 +12,22 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  background: #f1f5f9;
-  border-radius: 6px;
+  background: var(--color-surface-inset);
+  border-radius: var(--border-radius-md);
   padding: 2px;
 }
 
 .filter-chip {
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
-  border-radius: 5px;
+  border-radius: calc(var(--border-radius-md) - 2px);
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -37,7 +38,7 @@
 .filter-chip.active {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .filter-bar-spacer {
@@ -46,14 +47,15 @@
 
 .mark-all-read-btn {
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 

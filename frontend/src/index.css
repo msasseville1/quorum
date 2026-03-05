@@ -621,3 +621,86 @@ button {
 .page-header h1 {
   margin-bottom: 0;
 }
+
+/* ===== Editorial Page Header ===== */
+.page-header-editorial {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.page-subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ===== View Toggle ===== */
+.view-toggle {
+  display: flex;
+  background: var(--color-surface-inset);
+  border-radius: var(--border-radius-md);
+  padding: 2px;
+}
+
+.view-toggle-btn {
+  padding: 5px 8px;
+  border: none;
+  border-radius: calc(var(--border-radius-md) - 2px);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-toggle-btn:hover {
+  color: var(--color-text-secondary);
+}
+
+.view-toggle-btn.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.view-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ===== Compact List View ===== */
+.paper-list-compact .paper-card {
+  padding: var(--space-3) var(--space-4);
+}
+
+.paper-list-compact .paper-abstract {
+  display: none;
+}
+
+.paper-list-compact .paper-title {
+  font-size: var(--text-md);
+}
+
+.paper-list-compact .paper-rec-note {
+  display: none;
+}
