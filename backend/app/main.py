@@ -10,6 +10,7 @@ from app.api.labs import router as labs_router
 from app.api.papers import router as papers_router
 from app.api.zotero import router as zotero_router
 from app.api.catalog import router as catalog_router
+from app.api.social import router as social_router
 from app.config import settings
 
 app = FastAPI(title="Quorum", version="0.1.0")
@@ -30,6 +31,7 @@ app.include_router(labs_router)
 app.include_router(papers_router)
 app.include_router(zotero_router)
 app.include_router(catalog_router)
+app.include_router(social_router)
 
 
 @app.get("/api/health")

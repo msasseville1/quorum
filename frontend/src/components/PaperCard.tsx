@@ -5,11 +5,17 @@ import { timeAgo } from "../utils/timeAgo";
 import type { Paper } from "../types";
 import "./PaperCard.css";
 
-interface PaperCardProps {
-  paper: Paper;
+interface LabSignal {
+  read_count: number;
+  starred_by: string[];
 }
 
-export default function PaperCard({ paper }: PaperCardProps) {
+interface PaperCardProps {
+  paper: Paper;
+  labSignal?: LabSignal;
+}
+
+export default function PaperCard({ paper, labSignal }: PaperCardProps) {
   const queryClient = useQueryClient();
   const [zoteroOpen, setZoteroOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -119,6 +125,14 @@ export default function PaperCard({ paper }: PaperCardProps) {
           {(paper.timestamp || paper.published_at) ? timeAgo(paper.timestamp || paper.published_at!) : ""}
         </span>
       </div>
+
+      {labSignal && (labSignal.read_count > 0 || labSignal.starred_by.length > 0) && (
+        <div className="paper-social-proof">
+          {labSignal.starred_by.length > 0
+            ? `Starred by ${labSignal.starred_by.join(", ")}`
+            : `${labSignal.read_count} in your lab read this`}
+        </div>
+      )}
 
       <h3 className="paper-title">
         {paper.url ? (

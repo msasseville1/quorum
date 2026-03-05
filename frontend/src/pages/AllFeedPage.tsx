@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTimeline } from "../hooks/useTimeline";
 import { interleavePapers } from "../utils/interleavePapers";
 import api from "../api/client";
@@ -78,6 +78,28 @@ export default function AllFeedPage() {
     }
     return -1;
   }, [lastVisitedAt, feed]);
+
+  // Fetch lab signals for visible papers (featured + first 30 feed items)
+  const visiblePaperIds = useMemo(() => {
+    const ids = [
+      ...featured.map((p) => p.id),
+      ...feed.slice(0, 30).map((p) => p.id),
+    ];
+    // Deduplicate
+    return [...new Set(ids)].join(",");
+  }, [featured, feed]);
+
+  const { data: labSignals } = useQuery<
+    Record<string, { read_count: number; starred_by: string[] }>
+  >({
+    queryKey: ["lab-signals", visiblePaperIds],
+    queryFn: () =>
+      api
+        .get("/social/lab-signals", { params: { paper_ids: visiblePaperIds } })
+        .then((r) => r.data),
+    enabled: !!visiblePaperIds,
+    staleTime: 60_000,
+  });
 
   // Show featured section only when no filters active and hiding read items
   const isDefaultView = sourceType === "" && starredStatus === "" && !showRead;
@@ -285,7 +307,7 @@ export default function AllFeedPage() {
           <h2 className="section-heading">Latest from your sources</h2>
           <div className="featured-grid">
             {featured.map((paper) => (
-              <PaperCard key={paper.id} paper={paper} />
+              <PaperCard key={paper.id} paper={paper} labSignal={labSignals?.[paper.id]} />
             ))}
           </div>
         </section>
@@ -305,7 +327,7 @@ export default function AllFeedPage() {
                     <span>New since your last visit</span>
                   </div>
                 )}
-                <PaperCard paper={paper} />
+                <PaperCard paper={paper} labSignal={labSignals?.[paper.id]} />
               </div>
             ))}
           </div>
