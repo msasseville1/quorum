@@ -13,6 +13,8 @@ export default function PaperCard({ paper }: PaperCardProps) {
   const queryClient = useQueryClient();
   const [zoteroOpen, setZoteroOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const visibilityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -25,6 +27,48 @@ export default function PaperCard({ paper }: PaperCardProps) {
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [zoteroOpen]);
+
+  // Auto-mark-as-read via IntersectionObserver
+  useEffect(() => {
+    if (paper.is_read) return;
+    const el = cardRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            // Start 2-second timer when 75%+ visible
+            visibilityTimerRef.current = setTimeout(() => {
+              void api
+                .patch(`/papers/${paper.id}/state`, { is_read: true })
+                .then(() => {
+                  void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+                  void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
+                });
+            }, 2000);
+          } else {
+            // Scrolled away -- clear timer
+            if (visibilityTimerRef.current) {
+              clearTimeout(visibilityTimerRef.current);
+              visibilityTimerRef.current = null;
+            }
+          }
+        }
+      },
+      { threshold: 0.75 },
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (visibilityTimerRef.current) {
+        clearTimeout(visibilityTimerRef.current);
+        visibilityTimerRef.current = null;
+      }
+    };
+  }, [paper.id, paper.is_read, queryClient]);
 
   // Star mutation with optimistic update
   const starMutation = useMutation({
@@ -79,21 +123,31 @@ export default function PaperCard({ paper }: PaperCardProps) {
     }
   }
 
-  // Authors string
-  const authorsStr = paper.authors?.map((a) => a.name).join(", ") ?? "";
+  // Authors display: first 3 names, then "+ N more"
+  const authorNames = paper.authors?.map((a) => a.name) ?? [];
+  const authorsDisplay =
+    authorNames.length <= 3
+      ? authorNames.join(", ")
+      : `${authorNames.slice(0, 3).join(", ")} + ${authorNames.length - 3} more`;
 
   const cardClass = [
     "paper-card",
     paper.is_read ? "is-read" : "",
+    `source-${paper.source_type.replace("_", "-")}`,
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={cardClass}>
-      {renderSourceTag()}
+    <div className={cardClass} ref={cardRef}>
+      <div className="paper-source-line">
+        {renderSourceTag()}
+        <span className="paper-timestamp">
+          {paper.timestamp ? timeAgo(paper.timestamp) : ""}
+        </span>
+      </div>
 
-      <div className="paper-title">
+      <h3 className="paper-title">
         {paper.url ? (
           <a href={paper.url} target="_blank" rel="noopener noreferrer">
             {paper.title}
@@ -101,20 +155,18 @@ export default function PaperCard({ paper }: PaperCardProps) {
         ) : (
           paper.title
         )}
-      </div>
+      </h3>
 
-      <div className="paper-meta">
-        {authorsStr && <span>{authorsStr}</span>}
-        {authorsStr && paper.timestamp && (
-          <span className="paper-meta-separator">&middot;</span>
-        )}
-        {paper.timestamp && <span>{timeAgo(paper.timestamp)}</span>}
-      </div>
+      {authorsDisplay && (
+        <div className="paper-authors">{authorsDisplay}</div>
+      )}
 
       {paper.abstract && <div className="paper-abstract">{paper.abstract}</div>}
 
       {paper.source_type === "recommendation" && paper.recommendation_note && (
-        <div className="paper-rec-note">&ldquo;{paper.recommendation_note}&rdquo;</div>
+        <blockquote className="paper-rec-note">
+          &ldquo;{paper.recommendation_note}&rdquo;
+        </blockquote>
       )}
 
       <div className="paper-actions">
