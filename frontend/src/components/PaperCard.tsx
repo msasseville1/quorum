@@ -12,7 +12,18 @@ interface PaperCardProps {
 export default function PaperCard({ paper }: PaperCardProps) {
   const queryClient = useQueryClient();
   const [zoteroOpen, setZoteroOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const abstractRef = useRef<HTMLDivElement>(null);
+  const [isClamped, setIsClamped] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Detect if the abstract is actually truncated (needs "Read more")
+  useEffect(() => {
+    const el = abstractRef.current;
+    if (!el) return;
+    // scrollHeight > clientHeight means the content overflows the clamp
+    setIsClamped(el.scrollHeight > el.clientHeight + 1);
+  }, [paper.abstract]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -94,6 +105,7 @@ export default function PaperCard({ paper }: PaperCardProps) {
   const cardClass = [
     "paper-card",
     paper.is_read ? "is-read" : "",
+    isExpanded ? "is-expanded" : "",
     sourceClass,
   ]
     .filter(Boolean)
@@ -122,7 +134,27 @@ export default function PaperCard({ paper }: PaperCardProps) {
         <div className="paper-authors">{authorsDisplay}</div>
       )}
 
-      {paper.abstract && <div className="paper-abstract">{paper.abstract}</div>}
+      {paper.abstract && (
+        <div className="paper-abstract-wrapper">
+          <div
+            ref={abstractRef}
+            className={`paper-abstract ${isExpanded ? "expanded" : ""}`}
+          >
+            {paper.abstract}
+          </div>
+          {(isClamped || isExpanded) && (
+            <button
+              className="paper-read-more-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsExpanded((v) => !v);
+              }}
+            >
+              {isExpanded ? "Show less" : "Read more"}
+            </button>
+          )}
+        </div>
+      )}
 
       {paper.source_type === "recommendation" && paper.recommendation_note && (
         <blockquote className="paper-rec-note">
