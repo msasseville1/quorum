@@ -1,19 +1,23 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTimeline } from "../hooks/useTimeline";
 import { interleavePapers } from "../utils/interleavePapers";
+import api from "../api/client";
 import PaperCard from "../components/PaperCard";
-import FilterBar from "../components/FilterBar";
+import "../components/FilterBar.css";
 import "./AllFeedPage.css";
 
 export default function AllFeedPage() {
   const [sourceType, setSourceType] = useState("");
-  const [readStatus, setReadStatus] = useState("");
   const [starredStatus, setStarredStatus] = useState("");
+  const [showRead, setShowRead] = useState(false);
   const [viewMode, setViewMode] = useState<"card" | "compact">("card");
 
+  const queryClient = useQueryClient();
+
+  // Always fetch ALL papers — read filtering is client-side only
   const filters = {
     source_type: sourceType || undefined,
-    is_read: readStatus === "read" ? true : readStatus === "unread" ? false : undefined,
     is_starred: starredStatus === "starred" ? true : undefined,
   };
 
@@ -25,16 +29,42 @@ export default function AllFeedPage() {
     isLoading,
   } = useTimeline(filters);
 
-  // Source-diversified interleaving
-  const { featured, feed } = useMemo(() => interleavePapers(items), [items]);
+  // Client-side read filtering
+  const unreadCount = useMemo(
+    () => items.filter((p) => !p.is_read).length,
+    [items]
+  );
+  const displayItems = useMemo(
+    () => (showRead ? items : items.filter((p) => !p.is_read)),
+    [items, showRead]
+  );
 
-  // Show featured section only when no filters are active
-  const isDefaultView = readStatus === "" && sourceType === "" && starredStatus === "";
+  // Source-diversified interleaving on filtered items
+  const { featured, feed } = useMemo(
+    () => interleavePapers(displayItems),
+    [displayItems]
+  );
+
+  // Show featured section only when no filters active and hiding read items
+  const isDefaultView = sourceType === "" && starredStatus === "" && !showRead;
   const showFeatured = isDefaultView && featured.length > 1;
 
   // Empty state logic
-  const isFilteredEmpty = !isLoading && items.length === 0 && !isDefaultView;
-  const isTrulyEmpty = !isLoading && items.length === 0 && isDefaultView;
+  const hasItems = items.length > 0;
+  const isFilteredEmpty = !isLoading && displayItems.length === 0 && hasItems;
+  const isTrulyEmpty = !isLoading && items.length === 0;
+
+  // Mark all read mutation
+  const markAllReadMutation = useMutation({
+    mutationFn: () => {
+      const params: Record<string, string> = {};
+      if (sourceType) params.source_type = sourceType;
+      return api.post("/papers/mark-all-read", null, { params });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+    },
+  });
 
   // Infinite scroll with IntersectionObserver
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -69,7 +99,7 @@ export default function AllFeedPage() {
           <h1 className="page-title">All Feed</h1>
           <p className="page-subtitle">
             {!isLoading && items.length > 0
-              ? `${items.length} papers from your subscriptions`
+              ? `${unreadCount} unread of ${items.length} papers`
               : "Your research feed"}
           </p>
         </div>
@@ -97,14 +127,68 @@ export default function AllFeedPage() {
         </div>
       </div>
 
-      <FilterBar
-        sourceType={sourceType}
-        onSourceTypeChange={setSourceType}
-        readStatus={readStatus}
-        onReadStatusChange={setReadStatus}
-        starredStatus={starredStatus}
-        onStarredStatusChange={setStarredStatus}
-      />
+      {/* Integrated feed toolbar — read filtering is client-side */}
+      <div className="feed-toolbar-editorial">
+        {/* Read toggle */}
+        <div className="filter-group">
+          <button
+            className={`filter-chip ${!showRead ? "active" : ""}`}
+            onClick={() => setShowRead(false)}
+          >
+            Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
+          </button>
+          <button
+            className={`filter-chip ${showRead ? "active" : ""}`}
+            onClick={() => setShowRead(true)}
+          >
+            All
+          </button>
+        </div>
+
+        {/* Source type filter */}
+        <div className="filter-group">
+          {[
+            { label: "All", value: "" },
+            { label: "RSS", value: "rss" },
+            { label: "Recs", value: "recommendation" },
+            { label: "PDFs", value: "pdf_upload" },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              className={`filter-chip ${sourceType === opt.value ? "active" : ""}`}
+              onClick={() => setSourceType(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Starred filter */}
+        <div className="filter-group">
+          <button
+            className={`filter-chip ${starredStatus === "" ? "active" : ""}`}
+            onClick={() => setStarredStatus("")}
+          >
+            All
+          </button>
+          <button
+            className={`filter-chip ${starredStatus === "starred" ? "active" : ""}`}
+            onClick={() => setStarredStatus("starred")}
+          >
+            Starred
+          </button>
+        </div>
+
+        <div className="filter-bar-spacer" />
+
+        <button
+          className="mark-all-read-btn"
+          onClick={() => markAllReadMutation.mutate()}
+          disabled={markAllReadMutation.isPending || unreadCount === 0}
+        >
+          {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
+        </button>
+      </div>
 
       {/* Loading skeleton */}
       {isLoading && (
@@ -120,7 +204,7 @@ export default function AllFeedPage() {
         </div>
       )}
 
-      {/* "All caught up" — filter active but nothing matches */}
+      {/* "All caught up" — items exist but filters show nothing */}
       {isFilteredEmpty && (
         <div className="all-caught-up">
           <div className="all-caught-up-icon">
@@ -133,11 +217,15 @@ export default function AllFeedPage() {
             </svg>
           </div>
           <h3>All caught up!</h3>
-          <p>Nothing matches your current filters.</p>
+          <p>
+            {!showRead && unreadCount === 0
+              ? "You've read everything. Nice work!"
+              : "Nothing matches your current filters."}
+          </p>
           <button
             className="all-caught-up-btn"
             onClick={() => {
-              setReadStatus("");
+              setShowRead(true);
               setSourceType("");
               setStarredStatus("");
             }}
