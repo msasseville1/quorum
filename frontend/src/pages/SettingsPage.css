@@ -1,6 +1,7 @@
 /* ===== Settings Page ===== */
 .settings-page h1 {
   margin-bottom: 24px;
+  font-family: var(--font-display);
 }
 
 /* ===== Settings Section ===== */
@@ -15,6 +16,7 @@
 .settings-section h2 {
   font-size: 16px;
   font-weight: 600;
+  font-family: var(--font-display);
   color: var(--color-text);
   margin-bottom: 16px;
   padding-bottom: 8px;
@@ -37,6 +39,7 @@
 .settings-label {
   font-size: 12px;
   font-weight: 600;
+  font-family: var(--font-body);
   color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -45,21 +48,23 @@
 .settings-input {
   padding: 8px 12px;
   font-size: 14px;
-  font-family: var(--font-family);
+  font-family: var(--font-body);
+  background: var(--color-surface);
+  color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
   max-width: 400px;
 }
 
 .settings-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 .settings-input:read-only {
-  background: #f8fafc;
+  background: var(--color-surface-inset);
   color: var(--color-text-secondary);
   cursor: default;
 }
@@ -70,7 +75,7 @@
 }
 
 .settings-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-tertiary);
 }
 
 /* ===== Settings Badges ===== */
@@ -84,18 +89,18 @@
 }
 
 .settings-badge-google {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-bg);
+  color: var(--color-error);
 }
 
 .settings-badge-github {
-  background: #f1f5f9;
+  background: var(--color-surface-inset);
   color: var(--color-accent-dark);
 }
 
 .settings-badge-orcid {
-  background: #f0fdf4;
-  color: #16a34a;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 /* ===== Settings Buttons ===== */
@@ -103,12 +108,13 @@
   padding: 8px 20px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
   border-radius: 6px;
   background: var(--color-primary);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   align-self: flex-start;
 }
 
@@ -125,12 +131,13 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   align-self: flex-start;
 }
 
@@ -167,11 +174,11 @@
 }
 
 .zotero-status-dot.connected {
-  background: #16a34a;
+  background: var(--color-success);
 }
 
 .zotero-status-dot.disconnected {
-  background: #94a3b8;
+  background: var(--color-text-tertiary);
 }
 
 .zotero-link {
@@ -187,17 +194,17 @@
 /* ===== Settings Success/Error Messages ===== */
 .settings-success {
   font-size: 13px;
-  color: #16a34a;
+  color: var(--color-success);
   padding: 6px 10px;
-  background: #f0fdf4;
+  background: var(--color-success-bg);
   border-radius: 4px;
 }
 
 .settings-error {
   font-size: 13px;
-  color: #dc2626;
+  color: var(--color-error);
   padding: 6px 10px;
-  background: #fef2f2;
+  background: var(--color-error-bg);
   border-radius: 4px;
 }
 
@@ -213,7 +220,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background: #f8fafc;
+  background: var(--color-surface-inset);
   border-radius: 6px;
 }
 
@@ -239,20 +246,21 @@
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
   border-radius: 4px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .settings-unsubscribe-btn:hover {
-  color: #dc2626;
-  border-color: #dc2626;
-  background: #fef2f2;
+  color: var(--color-error);
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
 }
 
 .settings-unsubscribe-btn:disabled {

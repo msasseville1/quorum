@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
+import "./PdfUploadButton.css";
 
 interface PdfUploadButtonProps {
   labId: string;
@@ -62,10 +63,9 @@ export default function PdfUploadButton({ labId }: PdfUploadButtonProps) {
         onChange={handleFileChange}
       />
       <button
-        className="lab-rec-btn"
+        className="lab-rec-btn pdf-upload-btn"
         onClick={() => fileInputRef.current?.click()}
         disabled={uploadMutation.isPending}
-        style={{ background: "#16a34a" }}
       >
         <svg viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -83,22 +83,7 @@ export default function PdfUploadButton({ labId }: PdfUploadButtonProps) {
 
       {/* Toast notification */}
       {toast && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 24,
-            right: 24,
-            background: toast.includes("Failed") ? "#dc2626" : "#16a34a",
-            color: "#ffffff",
-            padding: "10px 20px",
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 500,
-            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-            zIndex: 2000,
-            animation: "modal-fade-in 0.15s ease",
-          }}
-        >
+        <div className={`upload-toast ${toast.includes("Failed") ? "upload-toast-error" : ""}`}>
           {toast}
         </div>
       )}

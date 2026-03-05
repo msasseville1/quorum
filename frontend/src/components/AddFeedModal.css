@@ -2,7 +2,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,13 +22,13 @@
   padding: 28px;
   width: 100%;
   max-width: 460px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-xl);
   animation: modal-slide-in 0.15s ease;
 }
 
 @keyframes modal-slide-in {
-  from { transform: translateY(-10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateY(-12px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 .afm-modal {
@@ -61,11 +61,11 @@
   background: transparent;
   color: var(--color-text-secondary);
   border-radius: 6px;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .modal-close-btn:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-inset);
   color: var(--color-text);
 }
 
@@ -74,7 +74,7 @@
   display: flex;
   gap: 4px;
   margin-bottom: 16px;
-  background: #f1f5f9;
+  background: var(--color-surface-inset);
   border-radius: 8px;
   padding: 3px;
 }
@@ -89,7 +89,7 @@
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .afm-tab:hover {
@@ -99,7 +99,7 @@
 .afm-tab-active {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ===== Form ===== */
@@ -113,27 +113,29 @@
   width: 100%;
   padding: 10px 14px;
   font-size: 14px;
-  font-family: var(--font-family);
+  font-family: var(--font-body);
+  background: var(--color-surface);
+  color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .modal-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 .modal-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-tertiary);
 }
 
 .modal-error {
   font-size: 13px;
-  color: #dc2626;
+  color: var(--color-error);
   padding: 6px 10px;
-  background: #fef2f2;
+  background: var(--color-error-bg);
   border-radius: 4px;
 }
 
@@ -148,12 +150,13 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .modal-cancel-btn:hover {
@@ -165,12 +168,13 @@
   padding: 8px 20px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
   border-radius: 6px;
   background: var(--color-primary);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .modal-submit-btn:hover:not(:disabled) {
@@ -219,7 +223,7 @@
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -302,7 +306,7 @@
   background: var(--color-primary);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .afm-subscribe-btn:hover:not(:disabled) {
@@ -322,7 +326,7 @@
   width: 28px;
   height: 28px;
   font-size: 16px;
-  color: #16a34a;
+  color: var(--color-success);
 }
 
 .afm-loading,
@@ -357,12 +361,13 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .afm-opml-btn:hover {
@@ -374,7 +379,7 @@
   margin-top: 8px;
   padding: 6px 10px;
   font-size: 12px;
-  color: #16a34a;
-  background: #f0fdf4;
+  color: var(--color-success);
+  background: var(--color-success-bg);
   border-radius: 4px;
 }

@@ -6,12 +6,13 @@
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -23,7 +24,7 @@
 .feed-settings-btn.active {
   color: var(--color-primary);
   border-color: var(--color-primary);
-  background: #eff6ff;
+  background: var(--color-primary-subtle);
 }
 
 .feed-settings-btn svg {
@@ -43,6 +44,7 @@
 .feed-settings-panel h3 {
   font-size: 15px;
   font-weight: 600;
+  font-family: var(--font-display);
   margin-bottom: 16px;
   color: var(--color-text);
 }
@@ -63,6 +65,7 @@
 .feed-settings-field label {
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   color: var(--color-text-secondary);
 }
 
@@ -72,7 +75,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: #f8fafc;
+  background: var(--color-surface-inset);
   border-radius: 6px;
   margin-top: 4px;
 }
@@ -86,6 +89,7 @@
 .feed-settings-label {
   font-size: 12px;
   font-weight: 600;
+  font-family: var(--font-body);
   color: var(--color-text-secondary);
   min-width: 90px;
 }
@@ -103,12 +107,12 @@
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
 }
 
 .feed-error-count {
-  color: #dc2626;
+  color: var(--color-error);
   font-weight: 500;
 }
 
@@ -121,13 +125,13 @@
 }
 
 .feed-save-msg.success {
-  background: #f0fdf4;
-  color: #16a34a;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .feed-save-msg.error {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-bg);
+  color: var(--color-error);
 }
 
 /* ===== Settings Actions ===== */
@@ -153,29 +157,31 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 500;
-  border: 1px solid #fecaca;
+  font-family: var(--font-body);
+  border: 1px solid var(--color-error);
   border-radius: 6px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-bg);
+  color: var(--color-error);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .feed-unsubscribe-btn:hover {
-  background: #fee2e2;
-  border-color: #dc2626;
+  background: var(--color-error);
+  color: var(--color-text-inverse);
+  border-color: var(--color-error);
 }
 
 .feed-confirm-box {
   padding: 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
   border-radius: 6px;
 }
 
 .feed-confirm-box p {
   font-size: 13px;
-  color: #dc2626;
+  color: var(--color-error);
   margin-bottom: 10px;
 }
 
@@ -189,16 +195,17 @@
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
   border-radius: 6px;
-  background: #dc2626;
+  background: var(--color-error);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .feed-unsubscribe-btn-confirm:hover {
-  background: #b91c1c;
+  filter: brightness(0.85);
 }
 
 .feed-unsubscribe-btn-confirm:disabled {

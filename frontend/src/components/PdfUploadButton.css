@@ -1,0 +1,30 @@
+/* ===== PDF Upload Button ===== */
+.pdf-upload-btn {
+  background: var(--color-success);
+}
+
+.pdf-upload-btn:hover {
+  background: var(--color-success);
+  filter: brightness(0.9);
+}
+
+/* ===== Upload Toast ===== */
+.upload-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--color-success);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  animation: modal-fade-in 0.15s ease;
+}
+
+.upload-toast-error {
+  background: var(--color-error);
+}

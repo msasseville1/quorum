@@ -114,7 +114,7 @@ export default function SettingsPage() {
 
   return (
     <div className="settings-page">
-      <h1>Settings</h1>
+      <h1 className="page-title">Settings</h1>
 
       {/* Profile Section */}
       <div className="settings-section">

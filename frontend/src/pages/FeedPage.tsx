@@ -99,7 +99,7 @@ export default function FeedPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>{feedData?.title ?? "Feed"}</h1>
+        <h1 className="page-title">{feedData?.title ?? "Feed"}</h1>
         <button
           className={`feed-settings-btn ${showSettings ? "active" : ""}`}
           onClick={() => setShowSettings((v) => !v)}
