@@ -143,7 +143,7 @@ export default function AddFeedModal({ onClose }: AddFeedModalProps) {
     const downloadUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = downloadUrl;
-    a.download = "lector-subscriptions.opml";
+    a.download = "quorum-subscriptions.opml";
     a.click();
     URL.revokeObjectURL(downloadUrl);
   }
@@ -197,12 +197,15 @@ export default function AddFeedModal({ onClose }: AddFeedModalProps) {
             <input
               className="modal-input"
               type="url"
-              placeholder="https://example.com/feed.xml"
+              placeholder="Paste a feed URL or journal homepage"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               autoFocus
               required
             />
+            <div className="afm-url-hint">
+              RSS/Atom feed URLs or journal pages — we'll find the feed automatically
+            </div>
             {subscribeMutation.isError && (
               <div className="modal-error">
                 {(subscribeMutation.error as Error)?.message ??
@@ -218,7 +221,7 @@ export default function AddFeedModal({ onClose }: AddFeedModalProps) {
                 className="modal-submit-btn"
                 disabled={subscribeMutation.isPending || !url.trim()}
               >
-                {subscribeMutation.isPending ? "Subscribing..." : "Subscribe"}
+                {subscribeMutation.isPending ? "Finding feed..." : "Subscribe"}
               </button>
             </div>
           </form>

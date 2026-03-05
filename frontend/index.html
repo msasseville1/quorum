@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lector</title>
+    <title>Quorum</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,7 +16,7 @@
     <script>
       // Anti-flash: synchronously set theme before React renders
       (function () {
-        var stored = localStorage.getItem("lector-theme");
+        var stored = localStorage.getItem("quorum-theme");
         var theme = stored === "light" || stored === "dark" ? stored : null;
         if (!theme) {
           theme = window.matchMedia("(prefers-color-scheme: dark)").matches
