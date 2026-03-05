@@ -1,5 +1,5 @@
 [project]
-name = "scholar-feed"
+name = "quorum"
 version = "0.1.0"
 description = "Research RSS reader with lab collaboration"
 requires-python = ">=3.12"

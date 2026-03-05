@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -10,7 +11,15 @@ from sqlalchemy.orm import aliased
 
 from app.models.feed import Feed, UserSubscription
 from app.models.paper import Paper, UserPaperState
+from app.utils.feed_discovery import (
+    discover_feed_urls,
+    discover_publisher_feeds,
+    guess_feed_urls,
+    looks_like_html,
+)
 from app.utils.feed_parser import parse_feed_entries
+
+logger = logging.getLogger(__name__)
 
 
 async def create_papers_from_content(
@@ -54,15 +63,85 @@ async def create_papers_from_content(
     feed.last_polled_at = datetime.now(timezone.utc)
 
 
+async def _fetch_url(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    """Fetch a URL with appropriate headers for feed discovery."""
+    headers = {
+        "User-Agent": "Quorum/1.0 (Research Feed Reader; +https://github.com/quorum)",
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, */*",
+    }
+    response = await client.get(url, follow_redirects=True, headers=headers)
+    response.raise_for_status()
+    return response
+
+
+def _try_parse_feed(content: str) -> feedparser.FeedParserDict | None:
+    """Try to parse content as RSS/Atom. Returns parsed result or None."""
+    parsed = feedparser.parse(content)
+    if parsed.bozo and not parsed.entries:
+        return None
+    return parsed
+
+
+async def _discover_and_parse_feed(
+    client: httpx.AsyncClient, html_content: str, page_url: str
+) -> tuple[str, feedparser.FeedParserDict, bytes] | None:
+    """Try to discover a feed from an HTML page.
+
+    1. Parse HTML for <link rel="alternate" type="application/rss+xml"> tags
+    2. Fall back to guessing common feed URL patterns
+
+    Returns (feed_url, parsed_feed, raw_content) or None.
+    """
+    # Strategy 1: RSS autodiscovery via <link> tags
+    discovered_urls = discover_feed_urls(html_content, page_url)
+    for feed_url in discovered_urls:
+        try:
+            resp = await _fetch_url(client, feed_url)
+            parsed = _try_parse_feed(resp.text)
+            if parsed:
+                logger.info("Autodiscovered feed at %s from %s", feed_url, page_url)
+                return feed_url, parsed, resp.content
+        except httpx.HTTPError:
+            continue
+
+    # Strategy 2: Publisher-specific patterns (Springer, BMC, etc.)
+    publisher_urls = discover_publisher_feeds(html_content, page_url)
+    for feed_url in publisher_urls:
+        try:
+            resp = await _fetch_url(client, feed_url)
+            parsed = _try_parse_feed(resp.text)
+            if parsed:
+                logger.info("Publisher-specific feed at %s from %s", feed_url, page_url)
+                return feed_url, parsed, resp.content
+        except httpx.HTTPError:
+            continue
+
+    # Strategy 3: Try common feed URL patterns
+    for feed_url in guess_feed_urls(page_url):
+        try:
+            resp = await _fetch_url(client, feed_url)
+            parsed = _try_parse_feed(resp.text)
+            if parsed:
+                logger.info("Guessed feed at %s from %s", feed_url, page_url)
+                return feed_url, parsed, resp.content
+        except httpx.HTTPError:
+            continue
+
+    return None
+
+
 async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
     """Subscribe a user to an RSS/Atom feed by URL.
 
+    Supports three input types:
+    - Direct feed URL (RSS/Atom) — parsed directly
+    - Journal homepage URL — autodiscovers feed via <link> tags
+    - Any webpage URL — tries common feed path patterns as fallback
+
     If the feed already exists in the database, reuse it.
     If the user is already subscribed, raise a 409 conflict.
-    Otherwise, fetch and parse the feed, create the Feed record if needed,
-    and create a UserSubscription linking the user to the feed.
     """
-    # Check if the feed already exists
+    # Check if the feed already exists (by the user-provided URL)
     result = await db.execute(select(Feed).where(Feed.url == url))
     feed = result.scalar_one_or_none()
 
@@ -80,23 +159,65 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
                 detail="Already subscribed to this feed",
             )
     else:
-        # Fetch and parse the feed
+        # Fetch the URL
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.get(url, follow_redirects=True)
-                response.raise_for_status()
+                response = await _fetch_url(client, url)
+
+                # Try parsing directly as a feed
+                parsed = _try_parse_feed(response.text)
+                feed_url = url
+                feed_content = response.content
+
+                # If not a feed, try autodiscovery from HTML
+                if parsed is None and looks_like_html(response.text):
+                    discovery = await _discover_and_parse_feed(
+                        client, response.text, str(response.url)
+                    )
+                    if discovery:
+                        feed_url, parsed, feed_content = discovery
+
+                        # Check if discovered feed URL already exists in DB
+                        existing = await db.execute(
+                            select(Feed).where(Feed.url == feed_url)
+                        )
+                        existing_feed = existing.scalar_one_or_none()
+                        if existing_feed:
+                            # Feed exists — just subscribe the user
+                            sub_check = await db.execute(
+                                select(UserSubscription).where(
+                                    UserSubscription.user_id == user_id,
+                                    UserSubscription.feed_id == existing_feed.id,
+                                )
+                            )
+                            if sub_check.scalar_one_or_none():
+                                raise HTTPException(
+                                    status_code=status.HTTP_409_CONFLICT,
+                                    detail="Already subscribed to this feed",
+                                )
+                            subscription = UserSubscription(
+                                user_id=user_id, feed_id=existing_feed.id
+                            )
+                            db.add(subscription)
+                            await db.commit()
+                            await db.refresh(existing_feed)
+                            return existing_feed
+
+        except HTTPException:
+            raise
         except httpx.HTTPError as exc:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Failed to fetch feed: {exc}",
             )
 
-        parsed = feedparser.parse(response.text)
-
-        if parsed.bozo and not parsed.entries:
+        if parsed is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="URL does not point to a valid RSS/Atom feed",
+                detail=(
+                    "Could not find an RSS/Atom feed at this URL. "
+                    "Try pasting the direct feed URL, or the journal's main page."
+                ),
             )
 
         # Determine feed type
@@ -106,11 +227,11 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
         else:
             feed_type = "rss"
 
-        title = parsed.feed.get("title", url)
+        title = parsed.feed.get("title", feed_url)
         description = parsed.feed.get("subtitle") or parsed.feed.get("description")
 
         feed = Feed(
-            url=url,
+            url=feed_url,
             title=title,
             description=description,
             feed_type=feed_type,
@@ -119,7 +240,7 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
         await db.flush()
 
         # Create papers from the already-fetched content
-        await create_papers_from_content(db, feed, response.content)
+        await create_papers_from_content(db, feed, feed_content)
 
     # Create subscription
     subscription = UserSubscription(user_id=user_id, feed_id=feed.id)

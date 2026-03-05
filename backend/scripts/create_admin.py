@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create an admin user for ScholarFeed."""
+"""Create an admin user for Quorum."""
 import asyncio
 import sys
 import os

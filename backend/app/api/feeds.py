@@ -102,7 +102,7 @@ async def export_opml(
     return RawResponse(
         content=xml,
         media_type="application/xml",
-        headers={"Content-Disposition": "attachment; filename=scholarfeed-subscriptions.opml"},
+        headers={"Content-Disposition": "attachment; filename=quorum-subscriptions.opml"},
     )
 
 

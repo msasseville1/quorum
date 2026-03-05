@@ -31,7 +31,7 @@ def generate_opml(feeds: list[dict]) -> str:
     """
     opml = ET.Element("opml", version="2.0")
     head = ET.SubElement(opml, "head")
-    ET.SubElement(head, "title").text = "ScholarFeed Subscriptions"
+    ET.SubElement(head, "title").text = "Quorum Subscriptions"
     ET.SubElement(head, "dateCreated").text = datetime.now(timezone.utc).strftime(
         "%a, %d %b %Y %H:%M:%S +0000"
     )

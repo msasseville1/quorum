@@ -31,7 +31,7 @@ async def fetch_crossref_metadata(doi: str) -> dict | None:
     url = f"https://api.crossref.org/works/{doi}"
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.get(url, headers={"User-Agent": "ScholarFeed/0.1"})
+            response = await client.get(url, headers={"User-Agent": "Quorum/1.0"})
             if response.status_code != 200:
                 return None
             data = response.json()["message"]
@@ -60,7 +60,7 @@ def fetch_crossref_metadata_sync(doi: str) -> dict | None:
     url = f"https://api.crossref.org/works/{doi}"
     try:
         with httpx.Client(timeout=15.0) as client:
-            response = client.get(url, headers={"User-Agent": "ScholarFeed/0.1"})
+            response = client.get(url, headers={"User-Agent": "Quorum/1.0"})
             if response.status_code != 200:
                 return None
             data = response.json()["message"]

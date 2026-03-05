@@ -12,7 +12,7 @@ from app.api.zotero import router as zotero_router
 from app.api.catalog import router as catalog_router
 from app.config import settings
 
-app = FastAPI(title="ScholarFeed", version="0.1.0")
+app = FastAPI(title="Quorum", version="0.1.0")
 
 app.add_middleware(SessionMiddleware, secret_key=settings.secret_key)
 app.add_middleware(

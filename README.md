@@ -1,4 +1,4 @@
-# ScholarFeed
+# Quorum
 
 Self-hosted RSS reader for researchers. Aggregates academic paper feeds, supports lab collaboration, and integrates with Zotero.
 
