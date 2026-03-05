@@ -4,12 +4,31 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
 import { useAuth } from "../hooks/useAuth";
 import { useTimeline } from "../hooks/useTimeline";
+import { timeAgo } from "../utils/timeAgo";
 import PaperCard from "../components/PaperCard";
 import RecommendPaperModal from "../components/RecommendPaperModal";
 import PdfUploadButton from "../components/PdfUploadButton";
 import PdfViewer from "../components/PdfViewer";
 import type { Feed, Lab, Paper } from "../types";
 import "./LabPage.css";
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function getAvatarColor(name: string): string {
+  const colors = ["#e85d04", "#2563eb", "#16a34a", "#dc2626", "#8b5cf6", "#d97706"];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
 
 interface LabMember {
   user_id: string;
@@ -226,19 +245,30 @@ export default function LabPage() {
       {/* Lab Header */}
       <div className="lab-header">
         <div className="lab-header-info">
-          <h1>{lab?.name ?? "Lab"}</h1>
+          <h1 className="lab-name">{lab?.name ?? "Lab"}</h1>
           {lab?.description && <p className="lab-description">{lab.description}</p>}
-          <span className="lab-member-count">
-            <svg viewBox="0 0 20 20" fill="currentColor">
-              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-            </svg>
-            {lab?.member_count ?? 0} members
-          </span>
+          <div className="lab-members-avatars">
+            {members.slice(0, 5).map((m) => (
+              <div
+                key={m.user_id}
+                className="member-avatar"
+                style={{ background: getAvatarColor(m.display_name) }}
+                title={m.display_name}
+              >
+                {getInitials(m.display_name)}
+              </div>
+            ))}
+            {members.length > 5 && (
+              <div className="member-avatar member-avatar-overflow">
+                +{members.length - 5}
+              </div>
+            )}
+            <span className="lab-member-count-text">
+              {lab?.member_count ?? members.length} members
+            </span>
+          </div>
         </div>
-        <button
-          className={`lab-manage-btn ${showManage ? "active" : ""}`}
-          onClick={() => setShowManage((v) => !v)}
-        >
+        <button className={`lab-manage-btn ${showManage ? "active" : ""}`} onClick={() => setShowManage((v) => !v)}>
           Manage
         </button>
       </div>
@@ -521,41 +551,37 @@ export default function LabPage() {
 
           <div className="paper-list">
             {recommendations.map((rec) => (
-              <div key={rec.id} className="rec-card">
-                <div className="rec-card-header">
-                  <div>
-                    <div className="rec-card-title">
-                      {rec.url ? (
-                        <a href={rec.url} target="_blank" rel="noopener noreferrer">
-                          {rec.title}
-                        </a>
-                      ) : (
-                        rec.title
-                      )}
-                    </div>
-                    <div className="rec-card-meta">
-                      Recommended by {rec.recommended_by}
-                      {rec.doi && (
-                        <>
-                          <span className="paper-meta-separator">&middot;</span>
-                          <span>{rec.doi}</span>
-                        </>
-                      )}
-                    </div>
-                    {rec.note && (
-                      <div className="rec-card-note">&ldquo;{rec.note}&rdquo;</div>
-                    )}
-                  </div>
-                  {(rec.recommender_id === user?.id || isAdmin) && (
-                    <button
-                      className="rec-delete-btn"
-                      onClick={() => deleteRecMutation.mutate(rec.id)}
-                      disabled={deleteRecMutation.isPending}
-                    >
-                      Delete
-                    </button>
-                  )}
+              <div key={rec.id} className="rec-card-social">
+                <div className="rec-avatar" style={{ background: getAvatarColor(rec.recommended_by) }}>
+                  {getInitials(rec.recommended_by)}
                 </div>
+                <div className="rec-content">
+                  <div className="rec-attribution">
+                    <span className="rec-author-name">{rec.recommended_by}</span>
+                    <span className="rec-time">{timeAgo(rec.created_at)}</span>
+                  </div>
+                  <h4 className="rec-card-title">
+                    {rec.url ? (
+                      <a href={rec.url} target="_blank" rel="noopener noreferrer">{rec.title}</a>
+                    ) : (
+                      rec.title
+                    )}
+                  </h4>
+                  {rec.note && <blockquote className="rec-card-note">{rec.note}</blockquote>}
+                  {rec.doi && <span className="rec-doi">{rec.doi}</span>}
+                </div>
+                {(rec.recommender_id === user?.id || isAdmin) && (
+                  <button
+                    className="rec-delete-btn"
+                    onClick={() => deleteRecMutation.mutate(rec.id)}
+                    disabled={deleteRecMutation.isPending}
+                    title="Delete recommendation"
+                  >
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                )}
               </div>
             ))}
           </div>

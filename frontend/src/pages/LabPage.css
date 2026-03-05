@@ -3,42 +3,76 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.lab-header-info h1 {
-  margin-bottom: 4px;
+.lab-name {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.2;
+  margin-bottom: var(--space-1);
 }
 
 .lab-description {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-2);
+  line-height: 1.5;
 }
 
-.lab-member-count {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  display: inline-flex;
+/* Member avatars row */
+.lab-members-avatars {
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
+  margin-top: var(--space-2);
 }
 
-.lab-member-count svg {
-  width: 14px;
-  height: 14px;
+.member-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: white;
+  border: 2px solid var(--color-bg);
+  margin-left: -6px;
+  flex-shrink: 0;
+}
+
+.member-avatar:first-child {
+  margin-left: 0;
+}
+
+.member-avatar-overflow {
+  background: var(--color-text-secondary) !important;
+  font-size: 10px;
+}
+
+.lab-member-count-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-3);
 }
 
 .lab-manage-btn {
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -50,7 +84,7 @@
 .lab-manage-btn.active {
   color: var(--color-primary);
   border-color: var(--color-primary);
-  background: #eff6ff;
+  background: var(--color-primary-subtle);
 }
 
 /* ===== Lab Tabs ===== */
@@ -58,19 +92,20 @@
   display: flex;
   gap: 0;
   border-bottom: 1px solid var(--color-border);
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .lab-tab {
-  padding: 10px 20px;
-  font-size: 13px;
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   margin-bottom: -1px;
 }
 
@@ -87,20 +122,21 @@
 .lab-rec-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .lab-rec-btn {
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-text-inverse);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -115,98 +151,134 @@
   height: 14px;
 }
 
-/* ===== Recommendation Card ===== */
-.rec-card {
+/* ===== Social-Style Recommendation Card ===== */
+.rec-card-social {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 16px 20px;
-  transition: box-shadow 0.2s ease;
+  border-radius: var(--border-radius-md);
+  transition: box-shadow var(--transition-base);
+  position: relative;
 }
 
-.rec-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.rec-card-social:hover {
+  box-shadow: var(--shadow-md);
 }
 
-.rec-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rec-card-title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-bottom: 4px;
-}
-
-.rec-card-title a {
-  color: var(--color-text);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.rec-card-title a:hover {
-  color: var(--color-primary);
-}
-
-.rec-card-meta {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  margin-bottom: 6px;
+.rec-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.rec-card-note {
-  font-size: 12px;
-  font-style: italic;
-  color: var(--color-primary);
-  margin-top: 4px;
-  line-height: 1.4;
-}
-
-.rec-delete-btn {
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: white;
   flex-shrink: 0;
 }
 
-.rec-delete-btn:hover {
-  color: #dc2626;
-  border-color: #dc2626;
-  background: #fef2f2;
+.rec-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-attribution {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.rec-author-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rec-time {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.rec-card-social .rec-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.35;
+  margin: 0 0 var(--space-1) 0;
+}
+
+.rec-card-social .rec-card-title a {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.rec-card-social .rec-card-title a:hover {
+  color: var(--color-primary);
+}
+
+.rec-card-social .rec-card-note {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  border-left: 2px solid var(--color-primary);
+  padding-left: var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.rec-doi {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-tertiary);
+}
+
+.rec-card-social .rec-delete-btn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  opacity: 0;
+}
+
+.rec-card-social:hover .rec-delete-btn {
+  opacity: 1;
+}
+
+.rec-card-social .rec-delete-btn:hover {
+  color: var(--color-error);
+  background: var(--color-error-bg);
 }
 
 /* ===== Lab Settings Panel ===== */
 .lab-settings-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
+  border-radius: var(--border-radius-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 .lab-settings-panel h3 {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   color: var(--color-text);
 }
 
 .lab-settings-section {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .lab-settings-section:last-child {
@@ -214,10 +286,10 @@
 }
 
 .lab-settings-section h4 {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 /* Members List */
@@ -231,16 +303,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: #f8fafc;
-  border-radius: 6px;
-  font-size: 13px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-inset);
+  border-radius: var(--border-radius-md);
+  font-size: var(--text-sm);
 }
 
 .lab-member-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .lab-member-role {
@@ -248,36 +320,37 @@
   font-size: 10px;
   font-weight: 600;
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: var(--border-radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
 
 .lab-member-role.role-admin {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
 }
 
 .lab-member-role.role-member {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-surface-inset);
+  color: var(--color-text-secondary);
 }
 
 .lab-member-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .lab-member-action-btn {
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--border-radius-sm);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .lab-member-action-btn:hover {
@@ -286,28 +359,29 @@
 }
 
 .lab-member-action-btn.danger:hover {
-  color: #dc2626;
-  border-color: #dc2626;
+  color: var(--color-error);
+  border-color: var(--color-error);
 }
 
 /* Invite Section */
 .lab-invite-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .lab-invite-btn {
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-text-inverse);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .lab-invite-btn:hover {
@@ -317,25 +391,26 @@
 .lab-invite-link {
   flex: 1;
   padding: 6px 10px;
-  font-size: 12px;
-  font-family: monospace;
-  background: #f8fafc;
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  background: var(--color-surface-inset);
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--border-radius-sm);
   color: var(--color-text-secondary);
   word-break: break-all;
 }
 
 .lab-invite-copy-btn {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--border-radius-sm);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -355,34 +430,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: #f8fafc;
-  border-radius: 6px;
-  font-size: 13px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-inset);
+  border-radius: var(--border-radius-md);
+  font-size: var(--text-sm);
 }
 
 .lab-add-feed-row {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .lab-add-feed-select {
   flex: 1;
   padding: 6px 10px;
-  font-size: 13px;
-  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   outline: none;
   background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .lab-add-feed-select:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 .lab-add-feed-select:disabled {
@@ -392,14 +468,15 @@
 
 .lab-add-feed-btn {
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
+  font-family: var(--font-body);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--border-radius-md);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-text-inverse);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -416,54 +493,55 @@
 .lab-details-edit {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .lab-details-textarea {
   resize: vertical;
   min-height: 60px;
-  font-family: var(--font-family);
+  font-family: var(--font-body);
   line-height: 1.5;
 }
 
 /* ===== Delete Lab Section ===== */
 .lab-delete-section {
-  border-top: 1px solid #fecaca;
-  padding-top: 16px;
+  border-top: 1px solid var(--color-error);
+  padding-top: var(--space-4);
 }
 
 .lab-delete-section h4 {
-  color: #dc2626;
+  color: var(--color-error) !important;
 }
 
 .lab-delete-btn {
   width: 100%;
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
   font-weight: 500;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  background: #fef2f2;
-  color: #dc2626;
+  font-family: var(--font-body);
+  border: 1px solid var(--color-error);
+  border-radius: var(--border-radius-md);
+  background: var(--color-error-bg);
+  color: var(--color-error);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 }
 
 .lab-delete-btn:hover {
-  background: #fee2e2;
-  border-color: #dc2626;
+  background: var(--color-error);
+  color: var(--color-text-inverse);
 }
 
 .lab-delete-confirm {
-  padding: 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
+  padding: var(--space-3);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error);
+  border-radius: var(--border-radius-md);
 }
 
 .lab-delete-confirm p {
-  font-size: 13px;
-  color: #dc2626;
-  margin-bottom: 10px;
+  font-size: var(--text-sm);
+  color: var(--color-error);
+  margin-bottom: var(--space-3);
   line-height: 1.4;
 }
