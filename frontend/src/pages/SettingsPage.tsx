@@ -18,11 +18,18 @@ export default function SettingsPage() {
   const [zoteroUserId, setZoteroUserId] = useState("");
   const [zoteroMsg, setZoteroMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  // Library Access state
+  const [ezproxyPrefix, setEzproxyPrefix] = useState("");
+  const [openUrlBase, setOpenUrlBase] = useState("");
+  const [libraryMsg, setLibraryMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   // Initialize form values from user data
   useEffect(() => {
     if (user) {
       setDisplayName(user.display_name ?? "");
       setZoteroUserId(user.zotero_user_id ?? "");
+      setEzproxyPrefix(user.ezproxy_prefix ?? "");
+      setOpenUrlBase(user.openurl_base ?? "");
       // Don't pre-fill the API key - keep it empty (show placeholder with last 4 chars)
     }
   }, [user]);
@@ -72,6 +79,27 @@ export default function SettingsPage() {
     },
   });
 
+  // Library Access save mutation
+  const libraryMutation = useMutation({
+    mutationFn: () =>
+      api.patch("/auth/me", {
+        ezproxy_prefix: ezproxyPrefix.trim() || null,
+        openurl_base: openUrlBase.trim() || null,
+      }),
+    onSuccess: () => {
+      setLibraryMsg({
+        type: "success",
+        text: "Library access settings saved. Papers with DOIs will now show a Library button for institutional access.",
+      });
+      void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      setTimeout(() => setLibraryMsg(null), 4000);
+    },
+    onError: () => {
+      setLibraryMsg({ type: "error", text: "Failed to save library settings." });
+      setTimeout(() => setLibraryMsg(null), 3000);
+    },
+  });
+
   // Unsubscribe from feed mutation
   const unsubscribeMutation = useMutation({
     mutationFn: (feedId: string) => api.delete(`/feeds/${feedId}`),
@@ -91,12 +119,18 @@ export default function SettingsPage() {
     zoteroMutation.mutate();
   }
 
+  function handleLibrarySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    libraryMutation.mutate();
+  }
+
   // Mask API key — show only last 4 chars if set
   const maskedKey = user?.zotero_api_key
     ? "****" + user.zotero_api_key.slice(-4)
     : "";
 
   const isZoteroConnected = !!user?.zotero_api_key && !!user?.zotero_user_id;
+  const isLibraryConfigured = !!user?.ezproxy_prefix || !!user?.openurl_base;
 
   // OAuth provider badge class
   function providerBadgeClass(provider: string) {
@@ -163,6 +197,72 @@ export default function SettingsPage() {
           >
             {profileMutation.isPending ? "Saving..." : "Save Profile"}
           </button>
+        </form>
+      </div>
+
+      {/* Library Access Section */}
+      <div className="settings-section">
+        <h2>Library Access</h2>
+        <p className="settings-description">
+          Access paywalled papers through your institution. Configure either your
+          EZproxy prefix (most common) or your library's OpenURL resolver.
+          Papers with DOIs will show a &ldquo;Library&rdquo; button for institutional access.
+        </p>
+        <form className="settings-form" onSubmit={handleLibrarySubmit}>
+          <div className="settings-field">
+            <label className="settings-label">Status</label>
+            <div className="zotero-status">
+              <span
+                className={`zotero-status-dot ${isLibraryConfigured ? "connected" : "disconnected"}`}
+              />
+              {isLibraryConfigured ? "Configured" : "Not configured"}
+            </div>
+          </div>
+
+          <div className="settings-field">
+            <label className="settings-label">EZproxy Prefix (recommended)</label>
+            <input
+              className="settings-input settings-input-wide"
+              type="url"
+              value={ezproxyPrefix}
+              onChange={(e) => setEzproxyPrefix(e.target.value)}
+              placeholder="e.g. https://proxy.library.mcgill.ca/login?url="
+            />
+            <span className="settings-hint">
+              Found on your library's off-campus access page. Looks like:
+              https://proxy.library.youruni.edu/login?url=
+            </span>
+          </div>
+
+          <div className="settings-field">
+            <label className="settings-label">OpenURL Resolver (alternative)</label>
+            <input
+              className="settings-input settings-input-wide"
+              type="url"
+              value={openUrlBase}
+              onChange={(e) => setOpenUrlBase(e.target.value)}
+              placeholder="e.g. https://resolver.library.mcgill.ca/openurl"
+            />
+            <span className="settings-hint">
+              Your library's link resolver base URL. Usually found in your library's database search tools.
+            </span>
+          </div>
+
+          {libraryMsg && (
+            <div className={libraryMsg.type === "success" ? "settings-success" : "settings-error"}>
+              {libraryMsg.text}
+            </div>
+          )}
+
+          <div className="settings-btn-row">
+            <button
+              type="submit"
+              className="settings-save-btn"
+              disabled={libraryMutation.isPending}
+            >
+              {libraryMutation.isPending ? "Saving..." : "Save Library Settings"}
+            </button>
+          </div>
         </form>
       </div>
 

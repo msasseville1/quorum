@@ -16,6 +16,7 @@ from app.utils.feed_discovery import (
     discover_publisher_feeds,
     guess_feed_urls,
     looks_like_html,
+    normalise_preprint_url,
 )
 from app.utils.feed_parser import parse_feed_entries
 
@@ -141,6 +142,13 @@ async def subscribe(db: AsyncSession, user_id: uuid.UUID, url: str) -> Feed:
     If the feed already exists in the database, reuse it.
     If the user is already subscribed, raise a 409 conflict.
     """
+    # Normalise known preprint server URLs before doing anything else.
+    # e.g. arxiv.org/list/cs.AI/recent → rss.arxiv.org/rss/cs.AI
+    normalised = normalise_preprint_url(url)
+    if normalised:
+        logger.info("Normalised preprint URL %s → %s", url, normalised)
+        url = normalised
+
     # Check if the feed already exists (by the user-provided URL)
     result = await db.execute(select(Feed).where(Feed.url == url))
     feed = result.scalar_one_or_none()

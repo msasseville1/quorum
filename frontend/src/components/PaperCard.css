@@ -72,9 +72,90 @@
 /* Source line with tag + timestamp */
 .paper-source-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   margin-bottom: var(--space-2);
+  gap: var(--space-2);
+}
+
+/* Source tags container — wraps source tag, OA badge, and category pills */
+.paper-source-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Open Access badge */
+.paper-oa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--border-radius-full);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--color-success, #16a34a);
+  white-space: nowrap;
+}
+
+.paper-oa-badge svg {
+  flex-shrink: 0;
+}
+
+/* Category tags — arXiv categories, subject tags */
+.paper-category-tag {
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--border-radius-sm);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  background: var(--color-surface-inset, rgba(0, 0, 0, 0.04));
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.08));
+  white-space: nowrap;
+}
+
+.paper-card.is-read .paper-category-tag {
+  opacity: 0.5;
+}
+
+.paper-card.is-read .paper-oa-badge {
+  opacity: 0.5;
+}
+
+/* Library access badge — institutional blue */
+.paper-library-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--border-radius-full);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--color-info, #2563eb);
+  white-space: nowrap;
+}
+
+.paper-library-badge svg {
+  flex-shrink: 0;
+}
+
+.paper-card.is-read .paper-library-badge {
+  opacity: 0.5;
 }
 
 /* Source Tag */
@@ -287,6 +368,65 @@
 }
 
 .zotero-dropdown-item:hover {
+  background: var(--color-surface-inset);
+}
+
+/* Spacer pushes primary actions to the right */
+.paper-actions-spacer {
+  flex: 1;
+}
+
+/* Primary action buttons — Read / Save / Dismiss */
+.paper-action-btn.action-read:hover {
+  color: var(--color-success, #16a34a);
+  border-color: var(--color-success, #16a34a);
+  background: rgba(22, 163, 74, 0.06);
+}
+
+.paper-action-btn.action-save:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.paper-action-btn.action-dismiss:hover {
+  color: var(--color-text-tertiary);
+  border-color: var(--color-text-tertiary);
+  background: var(--color-surface-inset);
+}
+
+/* Open Access PDF button — green accent */
+.paper-action-btn.action-oa-pdf {
+  color: var(--color-success, #16a34a);
+  border-color: var(--color-success, #16a34a);
+  background: rgba(22, 163, 74, 0.06);
+}
+
+.paper-action-btn.action-oa-pdf:hover {
+  background: rgba(22, 163, 74, 0.12);
+}
+
+/* Library PDF button — institutional blue accent */
+.paper-action-btn.action-library-pdf {
+  color: var(--color-info, #2563eb);
+  border-color: var(--color-info, #2563eb);
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.paper-action-btn.action-library-pdf:hover {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+/* Google Scholar fallback button — neutral warm tone */
+.paper-action-btn.action-scholar {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.paper-action-btn.action-scholar:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
   background: var(--color-surface-inset);
 }
 

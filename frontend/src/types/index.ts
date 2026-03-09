@@ -6,6 +6,9 @@ export interface User {
   is_admin: boolean;
   zotero_api_key: string | null;
   zotero_user_id: string | null;
+  libkey_library_id: string | null;
+  ezproxy_prefix: string | null;
+  openurl_base: string | null;
 }
 
 export interface Feed {
@@ -32,10 +35,14 @@ export interface Paper {
   source_name?: string;
   is_read: boolean;
   is_starred: boolean;
+  is_dismissed: boolean;
+  is_in_reading_list: boolean;
   recommended_by?: string;
   recommendation_note?: string;
   pdf_id?: string;
   timestamp?: string;
+  categories?: string[] | null;
+  full_text_url?: string | null;
 }
 
 export interface Lab {

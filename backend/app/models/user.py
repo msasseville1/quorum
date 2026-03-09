@@ -17,6 +17,9 @@ class User(UUIDMixin, TimestampMixin, Base):
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     zotero_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     zotero_user_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    libkey_library_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    ezproxy_prefix: Mapped[str | None] = mapped_column(Text, nullable=True)
+    openurl_base: Mapped[str | None] = mapped_column(Text, nullable=True)
     last_visited_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

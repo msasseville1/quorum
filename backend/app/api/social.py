@@ -21,7 +21,9 @@ async def get_lab_signals(
 ):
     """Return lab member interaction counts for a set of papers.
 
-    Response: { "paper_id": { "read_count": N, "starred_by": ["Name", ...] } }
+    Response: { "paper_id": { "read_count": N, "saved_by": ["Name", ...] } }
+    read_count only counts is_read=True (dismissed papers are NOT counted).
+    saved_by lists lab members who saved the paper to their reading list.
     """
     ids = [pid.strip() for pid in paper_ids.split(",") if pid.strip()]
     if not ids:
@@ -40,7 +42,7 @@ async def get_lab_signals(
         .distinct()
     )
 
-    # Query read counts
+    # Query read counts (only is_read=True, dismissed papers won't have this)
     read_result = await db.execute(
         select(
             UserPaperState.paper_id,
@@ -54,26 +56,26 @@ async def get_lab_signals(
         .group_by(UserPaperState.paper_id)
     )
 
-    # Query starred-by names
-    starred_result = await db.execute(
+    # Query saved-by names (replaces starred_by — uses is_in_reading_list)
+    saved_result = await db.execute(
         select(UserPaperState.paper_id, User.display_name)
         .join(User, User.id == UserPaperState.user_id)
         .where(
             UserPaperState.paper_id.in_(ids),
             UserPaperState.user_id.in_(co_member_ids),
-            UserPaperState.is_starred == True,  # noqa: E712
+            UserPaperState.is_in_reading_list == True,  # noqa: E712
         )
     )
 
     signals: dict = {}
     for row in read_result.all():
         pid = str(row.paper_id)
-        signals.setdefault(pid, {"read_count": 0, "starred_by": []})
+        signals.setdefault(pid, {"read_count": 0, "saved_by": []})
         signals[pid]["read_count"] = row.read_count
 
-    for row in starred_result.all():
+    for row in saved_result.all():
         pid = str(row.paper_id)
-        signals.setdefault(pid, {"read_count": 0, "starred_by": []})
-        signals[pid]["starred_by"].append(row.display_name)
+        signals.setdefault(pid, {"read_count": 0, "saved_by": []})
+        signals[pid]["saved_by"].append(row.display_name)
 
     return signals

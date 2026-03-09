@@ -1,0 +1,573 @@
+{
+  "categories": [
+    {
+      "id": "general_medicine",
+      "name": "General Medicine",
+      "description": "Broad-scope medical journals covering all areas of clinical medicine",
+      "journals": [
+        {
+          "name": "New England Journal of Medicine (NEJM)",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://www.nejm.org/action/showFeed?jc=nejm&type=etoc&feed=rss"
+        },
+        {
+          "name": "JAMA",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_3/67.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_3/onlineFirst_67.xml",
+            "most_read": "https://jamanetwork.com/rss/site_3/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "The Lancet",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lancet_current.xml",
+          "alternate_feeds": {
+            "online_first": "https://www.thelancet.com/rssfeed/lancet_online.xml"
+          }
+        },
+        {
+          "name": "The BMJ (British Medical Journal)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://feeds.bmj.com/bmj/recent",
+          "alternate_feeds": {
+            "research": "https://www.bmj.com/rss/research.xml"
+          }
+        },
+        {
+          "name": "Nature Medicine",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nm.rss"
+        },
+        {
+          "name": "JAMA Internal Medicine",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_15/71.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_15/onlineFirst_71.xml",
+            "most_read": "https://jamanetwork.com/rss/site_15/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "PLOS Medicine",
+          "publisher": "Public Library of Science",
+          "feed_url": "https://journals.plos.org/plosmedicine/feed/atom"
+        },
+        {
+          "name": "JAMA Network Open",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_214/187.xml",
+          "alternate_feeds": {
+            "most_read": "https://jamanetwork.com/rss/site_214/mostReadArticles.xml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "surgery",
+      "name": "Surgery",
+      "description": "General surgery and surgical specialties",
+      "journals": [
+        {
+          "name": "JAMA Surgery",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_20/76.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_20/onlineFirst_76.xml",
+            "most_read": "https://jamanetwork.com/rss/site_20/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "Surgery",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.surgjournal.com/current.rss"
+        },
+        {
+          "name": "The American Journal of Surgery",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.americanjournalofsurgery.com/current.rss"
+        },
+        {
+          "name": "NEJM Surgery Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=surgery"
+        }
+      ]
+    },
+    {
+      "id": "epidemiology_public_health",
+      "name": "Epidemiology / Public Health",
+      "description": "Population health, epidemiology, and public health research",
+      "journals": [
+        {
+          "name": "The Lancet Public Health",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanpub_current.xml"
+        },
+        {
+          "name": "Journal of Epidemiology & Community Health",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://jech.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "BMC Public Health",
+          "publisher": "Springer Nature / BioMed Central",
+          "feed_url": "https://bmcpublichealth.biomedcentral.com/articles/most-recent/rss.xml"
+        },
+        {
+          "name": "NEJM Health Policy Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=health-policy"
+        }
+      ]
+    },
+    {
+      "id": "pharmacology_toxicology",
+      "name": "Pharmacology / Toxicology",
+      "description": "Drug development, pharmacology, and toxicological sciences",
+      "journals": [
+        {
+          "name": "Trends in Pharmacological Sciences",
+          "publisher": "Cell Press / Elsevier",
+          "feed_url": "https://www.cell.com/trends/pharmacological-sciences/current.rss",
+          "alternate_feeds": {
+            "in_press": "https://www.cell.com/trends/pharmacological-sciences/inpress.rss"
+          }
+        },
+        {
+          "name": "Clinical Pharmacology & Therapeutics",
+          "publisher": "Wiley / ASCPT",
+          "feed_url": "https://ascpt.onlinelibrary.wiley.com/feed/15326535/most-recent"
+        },
+        {
+          "name": "European Journal of Pharmacology",
+          "publisher": "Elsevier",
+          "feed_url": "https://rss.sciencedirect.com/publication/science/00142999"
+        },
+        {
+          "name": "Nature Reviews Drug Discovery",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrd.rss"
+        },
+        {
+          "name": "British Journal of Pharmacology",
+          "publisher": "Wiley / British Pharmacological Society",
+          "feed_url": "https://bpspubs.onlinelibrary.wiley.com/feed/14765381/most-recent"
+        }
+      ]
+    },
+    {
+      "id": "oncology",
+      "name": "Oncology",
+      "description": "Cancer research, treatment, and clinical oncology",
+      "journals": [
+        {
+          "name": "JAMA Oncology",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_159/174.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_159/onlineFirst_174.xml",
+            "most_read": "https://jamanetwork.com/rss/site_159/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "The Lancet Oncology",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanonc_current.xml"
+        },
+        {
+          "name": "Nature Reviews Clinical Oncology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrclinonc.rss"
+        },
+        {
+          "name": "Nature Reviews Cancer",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrc.rss"
+        },
+        {
+          "name": "Cancer Cell",
+          "publisher": "Cell Press / Elsevier",
+          "feed_url": "https://www.cell.com/cancer-cell/current.rss",
+          "alternate_feeds": {
+            "in_press": "https://www.cell.com/cancer-cell/inpress.rss"
+          }
+        },
+        {
+          "name": "British Journal of Cancer",
+          "publisher": "Springer Nature",
+          "feed_url": "http://feeds.nature.com/bjc/rss/current"
+        },
+        {
+          "name": "NEJM Hematology/Oncology Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=hematology-oncology"
+        }
+      ]
+    },
+    {
+      "id": "cardiology",
+      "name": "Cardiology",
+      "description": "Cardiovascular medicine, heart disease, and vascular biology",
+      "journals": [
+        {
+          "name": "JAMA Cardiology",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_192/184.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_192/onlineFirst_184.xml",
+            "most_read": "https://jamanetwork.com/rss/site_192/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "Circulation",
+          "publisher": "American Heart Association",
+          "feed_url": "https://www.ahajournals.org/action/showFeed?type=etoc&feed=rss&jc=circ"
+        },
+        {
+          "name": "Heart (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://heart.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "Circulation Research",
+          "publisher": "American Heart Association",
+          "feed_url": "https://www.ahajournals.org/action/showFeed?type=etoc&feed=rss&jc=res"
+        },
+        {
+          "name": "Stroke",
+          "publisher": "American Heart Association",
+          "feed_url": "https://www.ahajournals.org/action/showFeed?type=etoc&feed=rss&jc=str"
+        },
+        {
+          "name": "NEJM Cardiology Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=cardiology"
+        }
+      ]
+    },
+    {
+      "id": "neurology_neuroscience",
+      "name": "Neurology / Neuroscience",
+      "description": "Clinical neurology and neuroscience research",
+      "journals": [
+        {
+          "name": "JAMA Neurology",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_16/72.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_16/onlineFirst_72.xml",
+            "most_read": "https://jamanetwork.com/rss/site_16/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "The Lancet Neurology",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/laneur_current.xml"
+        },
+        {
+          "name": "Nature Neuroscience",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/neuro.rss"
+        },
+        {
+          "name": "Nature Reviews Neurology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrneurol.rss"
+        },
+        {
+          "name": "Nature Reviews Neuroscience",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrn.rss"
+        },
+        {
+          "name": "Neuropsychopharmacology",
+          "publisher": "Springer Nature",
+          "feed_url": "http://feeds.nature.com/npp/rss/current"
+        },
+        {
+          "name": "NEJM Neurology/Neurosurgery Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=neurology-neurosurgery"
+        }
+      ]
+    },
+    {
+      "id": "pediatrics",
+      "name": "Pediatrics",
+      "description": "Child and adolescent health and development",
+      "journals": [
+        {
+          "name": "JAMA Pediatrics",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_19/75.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_19/onlineFirst_75.xml",
+            "most_read": "https://jamanetwork.com/rss/site_19/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "The Lancet Child & Adolescent Health",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanchi_current.xml"
+        },
+        {
+          "name": "Archives of Disease in Childhood (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://adc.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "Pediatric Research",
+          "publisher": "Springer Nature",
+          "feed_url": "http://feeds.nature.com/pr/rss/current"
+        },
+        {
+          "name": "NEJM Pediatrics Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=pediatrics"
+        }
+      ]
+    },
+    {
+      "id": "psychiatry_psychology",
+      "name": "Psychiatry / Psychology",
+      "description": "Mental health, psychiatric disorders, and clinical psychology",
+      "journals": [
+        {
+          "name": "JAMA Psychiatry",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_14/70.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_14/onlineFirst_70.xml",
+            "most_read": "https://jamanetwork.com/rss/site_14/mostReadArticles.xml"
+          }
+        },
+        {
+          "name": "The Lancet Psychiatry",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanpsy_current.xml"
+        },
+        {
+          "name": "Evidence-Based Mental Health (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://ebmh.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "NEJM Psychiatry Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=psychiatry"
+        }
+      ]
+    },
+    {
+      "id": "emergency_medicine",
+      "name": "Emergency Medicine",
+      "description": "Emergency and acute care medicine",
+      "journals": [
+        {
+          "name": "Annals of Emergency Medicine",
+          "publisher": "Elsevier / ACEP",
+          "feed_url": "https://www.annemergmed.com/current.rss"
+        },
+        {
+          "name": "Emergency Medicine Journal (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://emj.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "NEJM Emergency Medicine Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=emergency-medicine"
+        },
+        {
+          "name": "Injury Prevention (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://injuryprevention.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "Academic Emergency Medicine",
+          "publisher": "Wiley / SAEM",
+          "feed_url": "https://onlinelibrary.wiley.com/feed/15532712/most-recent"
+        }
+      ]
+    },
+    {
+      "id": "infectious_disease",
+      "name": "Infectious Disease",
+      "description": "Infectious diseases, microbiology, and global health infections",
+      "journals": [
+        {
+          "name": "The Lancet Infectious Diseases",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/laninf_current.xml"
+        },
+        {
+          "name": "Clinical Infectious Diseases",
+          "publisher": "Oxford University Press / IDSA",
+          "feed_url": "https://academic.oup.com/rss/site_5269/3135.xml"
+        },
+        {
+          "name": "Emerging Infectious Diseases (CDC)",
+          "publisher": "Centers for Disease Control and Prevention",
+          "feed_url": "https://wwwnc.cdc.gov/eid/rss/ahead-of-print.xml",
+          "alternate_feeds": {
+            "upcoming": "https://wwwnc.cdc.gov/eid/rss/upcoming.xml",
+            "expedited": "https://wwwnc.cdc.gov/eid/rss/expedited.xml"
+          }
+        },
+        {
+          "name": "NEJM Infectious Disease Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=infectious-disease"
+        },
+        {
+          "name": "The Lancet Microbe",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanmic_current.xml"
+        },
+        {
+          "name": "BMC Infectious Diseases",
+          "publisher": "Springer Nature / BioMed Central",
+          "feed_url": "https://bmcinfectdis.biomedcentral.com/articles/most-recent/rss.xml"
+        },
+        {
+          "name": "Sexually Transmitted Infections (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://sti.bmj.com/rss/current.xml"
+        }
+      ]
+    },
+    {
+      "id": "radiology_imaging",
+      "name": "Radiology / Imaging",
+      "description": "Diagnostic and interventional radiology, medical imaging",
+      "journals": [
+        {
+          "name": "European Radiology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=330&channel-name=European+Radiology"
+        },
+        {
+          "name": "British Journal of Ophthalmology (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://bjo.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "JAMA Ophthalmology",
+          "publisher": "American Medical Association",
+          "feed_url": "https://jamanetwork.com/rss/site_17/73.xml",
+          "alternate_feeds": {
+            "online_first": "https://jamanetwork.com/rss/site_17/onlineFirst_73.xml"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rehabilitation_physical_therapy",
+      "name": "Rehabilitation / Physical Therapy",
+      "description": "Physical medicine, rehabilitation, and physical therapy",
+      "journals": [
+        {
+          "name": "Archives of Physical Medicine and Rehabilitation",
+          "publisher": "Elsevier / ACRM",
+          "feed_url": "https://www.archives-pmr.org/current.rss"
+        },
+        {
+          "name": "BMC Musculoskeletal Disorders",
+          "publisher": "Springer Nature / BioMed Central",
+          "feed_url": "https://bmcmusculoskeletdisord.biomedcentral.com/articles/most-recent/rss.xml"
+        }
+      ]
+    },
+    {
+      "id": "respiratory_pulmonology",
+      "name": "Respiratory / Pulmonology",
+      "description": "Pulmonary medicine, respiratory diseases, and critical care",
+      "journals": [
+        {
+          "name": "The Lancet Respiratory Medicine",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/lanres_current.xml"
+        },
+        {
+          "name": "Thorax (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://thorax.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "CHEST",
+          "publisher": "Elsevier / ACCP",
+          "feed_url": "https://journal.chestnet.org/current.rss"
+        },
+        {
+          "name": "NEJM Pulmonary/Critical Care Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=pulmonary-critical-care"
+        }
+      ]
+    },
+    {
+      "id": "immunology",
+      "name": "Immunology / Allergy",
+      "description": "Immunological research, autoimmune disorders, and allergy",
+      "journals": [
+        {
+          "name": "Immunity",
+          "publisher": "Cell Press / Elsevier",
+          "feed_url": "https://www.cell.com/immunity/current.rss",
+          "alternate_feeds": {
+            "in_press": "https://www.cell.com/immunity/inpress.rss"
+          }
+        },
+        {
+          "name": "Nature Immunology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/ni.rss"
+        },
+        {
+          "name": "Nature Reviews Immunology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nri.rss"
+        },
+        {
+          "name": "Annals of the Rheumatic Diseases (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://ard.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "NEJM Allergy/Immunology Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=allergy-immunology"
+        }
+      ]
+    },
+    {
+      "id": "gastroenterology_hepatology",
+      "name": "Gastroenterology / Hepatology",
+      "description": "Digestive system diseases, liver disorders, and gastrointestinal research",
+      "journals": [
+        {
+          "name": "The Lancet Gastroenterology & Hepatology",
+          "publisher": "Elsevier",
+          "feed_url": "https://www.thelancet.com/rssfeed/langas_current.xml"
+        },
+        {
+          "name": "Gut (BMJ)",
+          "publisher": "BMJ Publishing Group",
+          "feed_url": "https://gut.bmj.com/rss/current.xml"
+        },
+        {
+          "name": "Nature Reviews Gastroenterology & Hepatology",
+          "publisher": "Springer Nature",
+          "feed_url": "https://www.nature.com/nrgastro.rss"
+        },
+        {
+          "name": "NEJM Gastroenterology Collection",
+          "publisher": "Massachusetts Medical Society",
+          "feed_url": "https://onesearch-rss.nejm.org/api/specialty/rss?context=nejm&specialty=gastroenterology"
+        }
+      ]
+    }
+  ]
+}

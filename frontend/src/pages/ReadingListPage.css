@@ -1,0 +1,35 @@
+/* ===== Reading List Empty State ===== */
+.reading-list-empty {
+  text-align: center;
+  padding: var(--space-12) var(--space-6);
+}
+
+.reading-list-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--border-radius-full);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reading-list-empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.reading-list-empty h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.reading-list-empty p {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+}

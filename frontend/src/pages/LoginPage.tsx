@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
+import QuorumLogo from "../components/QuorumLogo";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -75,7 +76,9 @@ export default function LoginPage() {
       {/* Brand Panel */}
       <div className="login-brand-panel">
         <div className="login-brand-content">
-          <div className="login-brand-icon">Q</div>
+          <div className="login-brand-icon">
+            <QuorumLogo size={36} />
+          </div>
           <h1 className="login-brand-title">Quorum</h1>
           <p className="login-brand-tagline">Collective Research Intelligence</p>
         </div>

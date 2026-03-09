@@ -22,6 +22,9 @@ class UserResponse(BaseModel):
     is_admin: bool = False
     zotero_api_key: str | None = None
     zotero_user_id: str | None = None
+    libkey_library_id: str | None = None
+    ezproxy_prefix: str | None = None
+    openurl_base: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -30,3 +33,6 @@ class UserUpdate(BaseModel):
     display_name: str | None = None
     zotero_api_key: str | None = None
     zotero_user_id: str | None = None
+    libkey_library_id: str | None = None
+    ezproxy_prefix: str | None = None
+    openurl_base: str | None = None

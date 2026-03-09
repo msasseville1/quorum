@@ -17,6 +17,13 @@
   margin-bottom: var(--space-1);
 }
 
+.lab-subtitle-positive {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+
 .lab-description {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);

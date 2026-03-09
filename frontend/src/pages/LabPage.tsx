@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api/client";
@@ -120,8 +120,15 @@ export default function LabPage() {
     },
   });
 
-  // Use timeline for feed tab — show all items (the timeline already includes lab content)
-  const { items: timelineItems, isLoading: timelineLoading } = useTimeline();
+  // Use timeline for feed tab — server-side filtering by lab_id
+  const {
+    items: timelineItems,
+    isLoading: timelineLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    lastVisitedAt,
+  } = useTimeline(labId ? { lab_id: labId } : {});
 
   // Fetch recommendations
   const { data: recsData, isLoading: recsLoading } = useQuery<{ recommendations: Recommendation[] }>({
@@ -138,32 +145,96 @@ export default function LabPage() {
   const labFeeds = labFeedsData?.feeds ?? [];
   const userFeeds = userFeedsData?.feeds ?? [];
 
-  // Filter timeline items to only those belonging to this lab.
-  // RSS papers have source_name = feed title, not the lab name.
-  // Recommendations/PDFs have source_name like "LabName > Recommendation".
-  const labName = lab?.name ?? "";
-  const labFeedTitles = new Set(labFeeds.map((f) => f.title));
-  const allLabFeedItems = timelineItems.filter(
-    (item) =>
-      labFeedTitles.has(item.source_name ?? "") ||
-      item.source_name === labName ||
-      (item.source_name ?? "").startsWith(labName + " ")
-  );
+  // Timeline is already filtered server-side by lab_id
+  const allLabFeedItems = timelineItems;
   const labFeedItems = showRead
     ? allLabFeedItems
-    : allLabFeedItems.filter((item) => !item.is_read);
-  const labUnreadCount = allLabFeedItems.filter((item) => !item.is_read).length;
+    : allLabFeedItems.filter((item) => !item.is_read && !item.is_dismissed && !item.is_in_reading_list);
+  const labUnreadCount = allLabFeedItems.filter(
+    (item) => !item.is_read && !item.is_dismissed && !item.is_in_reading_list
+  ).length;
 
-  // Mark all lab feed items as read
-  const markAllLabReadMutation = useMutation({
+  // Positive framing: count unread papers published in the last 24 hours
+  const newTodayCount = useMemo(() => {
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return allLabFeedItems.filter(
+      (p) => !p.is_read && !p.is_dismissed && !p.is_in_reading_list && p.published_at && new Date(p.published_at) > oneDayAgo
+    ).length;
+  }, [allLabFeedItems]);
+
+  const labSubtitle = newTodayCount > 0
+    ? `${newTodayCount} new today`
+    : labUnreadCount > 0
+      ? `${labUnreadCount} to read`
+      : null;
+
+  // Compute "new since last visit" divider index
+  const newSinceDividerIndex = useMemo(() => {
+    if (!lastVisitedAt || labFeedItems.length === 0) return -1;
+    const visitDate = new Date(lastVisitedAt);
+    for (let i = 0; i < labFeedItems.length; i++) {
+      const paperTime = labFeedItems[i].timestamp || labFeedItems[i].published_at;
+      if (paperTime && new Date(paperTime) <= visitDate) {
+        return i > 0 ? i : -1;
+      }
+    }
+    return -1;
+  }, [lastVisitedAt, labFeedItems]);
+
+  // Fetch lab signals for visible papers
+  const visiblePaperIds = useMemo(() => {
+    return [...new Set(labFeedItems.slice(0, 30).map((p) => p.id))].join(",");
+  }, [labFeedItems]);
+
+  const { data: labSignals } = useQuery<
+    Record<string, { read_count: number; saved_by: string[] }>
+  >({
+    queryKey: ["lab-signals", visiblePaperIds],
+    queryFn: () =>
+      api
+        .get("/social/lab-signals", { params: { paper_ids: visiblePaperIds } })
+        .then((r) => r.data),
+    enabled: !!visiblePaperIds,
+    staleTime: 60_000,
+  });
+
+  // Infinite scroll with IntersectionObserver
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const sentinelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (observerRef.current) observerRef.current.disconnect();
+      if (!node) return;
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+            void fetchNextPage();
+          }
+        },
+        { threshold: 0.1 }
+      );
+      observerRef.current.observe(node);
+    },
+    [hasNextPage, isFetchingNextPage, fetchNextPage]
+  );
+
+  // Cleanup observer on unmount
+  useEffect(() => {
+    return () => {
+      if (observerRef.current) observerRef.current.disconnect();
+    };
+  }, []);
+
+  // Dismiss all lab feed items
+  const dismissAllLabMutation = useMutation({
     mutationFn: async () => {
-      const unread = allLabFeedItems.filter((item) => !item.is_read);
+      const unread = allLabFeedItems.filter((item) => !item.is_read && !item.is_dismissed && !item.is_in_reading_list);
       await Promise.all(
-        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_read: true }))
+        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_dismissed: true }))
       );
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      void queryClient.invalidateQueries({ queryKey: ["sidebar-counts"] });
     },
   });
 
@@ -269,6 +340,7 @@ export default function LabPage() {
       <div className="lab-header">
         <div className="lab-header-info">
           <h1 className="lab-name">{lab?.name ?? "Lab"}</h1>
+          {labSubtitle && <p className="lab-subtitle-positive">{labSubtitle}</p>}
           {lab?.description && <p className="lab-description">{lab.description}</p>}
           <div className="lab-members-avatars">
             {members.slice(0, 5).map((m) => (
@@ -518,10 +590,10 @@ export default function LabPage() {
             <div className="filter-bar-spacer" />
             <button
               className="mark-all-read-btn"
-              onClick={() => markAllLabReadMutation.mutate()}
-              disabled={markAllLabReadMutation.isPending || labUnreadCount === 0}
+              onClick={() => dismissAllLabMutation.mutate()}
+              disabled={dismissAllLabMutation.isPending || labUnreadCount === 0}
             >
-              {markAllLabReadMutation.isPending ? "Marking..." : "Mark all read"}
+              {dismissAllLabMutation.isPending ? "Dismissing..." : "Dismiss all"}
             </button>
           </div>
 
@@ -548,10 +620,24 @@ export default function LabPage() {
           )}
 
           <div className="paper-list">
-            {labFeedItems.map((paper: Paper) => (
-              <PaperCard key={paper.id} paper={paper} />
+            {labFeedItems.map((paper: Paper, index: number) => (
+              <div key={paper.id}>
+                {index === newSinceDividerIndex && (
+                  <div className="new-since-divider">
+                    <span>New since your last visit</span>
+                  </div>
+                )}
+                <PaperCard paper={paper} labSignal={labSignals?.[paper.id]} />
+              </div>
             ))}
           </div>
+
+          {/* Infinite scroll sentinel */}
+          {hasNextPage && (
+            <div ref={sentinelRef} className="timeline-load-more">
+              {isFetchingNextPage && <span>Loading more...</span>}
+            </div>
+          )}
         </>
       )}
 

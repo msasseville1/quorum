@@ -103,17 +103,18 @@ export default function FeedPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const unreadCount = allPapers.filter((p) => !p.is_read).length;
 
-  // Mark all papers on current page as read
-  const markAllReadMutation = useMutation({
+  // Dismiss all papers on current page
+  const dismissAllMutation = useMutation({
     mutationFn: async () => {
-      const unread = allPapers.filter((p) => !p.is_read);
+      const unread = allPapers.filter((p) => !p.is_read && !p.is_dismissed && !p.is_in_reading_list);
       await Promise.all(
-        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_read: true }))
+        unread.map((p) => api.patch(`/papers/${p.id}/state`, { is_dismissed: true }))
       );
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["feed-papers"] });
       void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      void queryClient.invalidateQueries({ queryKey: ["sidebar-counts"] });
     },
   });
 
@@ -280,10 +281,10 @@ export default function FeedPage() {
         <div className="filter-bar-spacer" />
         <button
           className="mark-all-read-btn"
-          onClick={() => markAllReadMutation.mutate()}
-          disabled={markAllReadMutation.isPending || unreadCount === 0}
+          onClick={() => dismissAllMutation.mutate()}
+          disabled={dismissAllMutation.isPending || unreadCount === 0}
         >
-          {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
+          {dismissAllMutation.isPending ? "Dismissing..." : "Dismiss all"}
         </button>
       </div>
 

@@ -32,13 +32,13 @@ export default function AllFeedPage() {
     lastVisitedAt,
   } = useTimeline(filters);
 
-  // Client-side read filtering
+  // Client-side filtering: unread feed excludes read, dismissed, and saved papers
   const unreadCount = useMemo(
-    () => items.filter((p) => !p.is_read).length,
+    () => items.filter((p) => !p.is_read && !p.is_dismissed && !p.is_in_reading_list).length,
     [items]
   );
   const displayItems = useMemo(
-    () => (showRead ? items : items.filter((p) => !p.is_read)),
+    () => (showRead ? items : items.filter((p) => !p.is_read && !p.is_dismissed && !p.is_in_reading_list)),
     [items, showRead]
   );
 
@@ -46,7 +46,7 @@ export default function AllFeedPage() {
   const newTodayCount = useMemo(() => {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     return items.filter(
-      (p) => !p.is_read && p.published_at && new Date(p.published_at) > oneDayAgo
+      (p) => !p.is_read && !p.is_dismissed && !p.is_in_reading_list && p.published_at && new Date(p.published_at) > oneDayAgo
     ).length;
   }, [items]);
 
@@ -90,7 +90,7 @@ export default function AllFeedPage() {
   }, [featured, feed]);
 
   const { data: labSignals } = useQuery<
-    Record<string, { read_count: number; starred_by: string[] }>
+    Record<string, { read_count: number; saved_by: string[] }>
   >({
     queryKey: ["lab-signals", visiblePaperIds],
     queryFn: () =>
@@ -110,15 +110,16 @@ export default function AllFeedPage() {
   const isFilteredEmpty = !isLoading && displayItems.length === 0 && hasItems;
   const isTrulyEmpty = !isLoading && items.length === 0;
 
-  // Mark all read mutation
-  const markAllReadMutation = useMutation({
+  // Dismiss all mutation
+  const dismissAllMutation = useMutation({
     mutationFn: () => {
       const params: Record<string, string> = {};
       if (sourceType) params.source_type = sourceType;
-      return api.post("/papers/mark-all-read", null, { params });
+      return api.post("/papers/dismiss-all", null, { params });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      void queryClient.invalidateQueries({ queryKey: ["sidebar-counts"] });
     },
   });
 
@@ -239,10 +240,10 @@ export default function AllFeedPage() {
 
         <button
           className="mark-all-read-btn"
-          onClick={() => markAllReadMutation.mutate()}
-          disabled={markAllReadMutation.isPending || unreadCount === 0}
+          onClick={() => dismissAllMutation.mutate()}
+          disabled={dismissAllMutation.isPending || unreadCount === 0}
         >
-          {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
+          {dismissAllMutation.isPending ? "Dismissing..." : "Dismiss all"}
         </button>
       </div>
 

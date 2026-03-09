@@ -27,3 +27,5 @@ docker-compose.override.yml
 
 # OS
 .DS_Store
+.claude/
+backend/celerybeat-schedule

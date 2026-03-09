@@ -21,16 +21,15 @@ export default function FilterBar({
 }: FilterBarProps) {
   const queryClient = useQueryClient();
 
-  const markAllReadMutation = useMutation({
+  const dismissAllMutation = useMutation({
     mutationFn: () => {
       const params: Record<string, string> = {};
       if (sourceType) params.source_type = sourceType;
-      if (readStatus === "unread") params.is_read = "false";
-      if (starredStatus === "starred") params.is_starred = "true";
-      return api.post("/papers/mark-all-read", null, { params });
+      return api.post("/papers/dismiss-all", null, { params });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["timeline"] });
+      void queryClient.invalidateQueries({ queryKey: ["sidebar-counts"] });
     },
   });
 
@@ -91,10 +90,10 @@ export default function FilterBar({
 
       <button
         className="mark-all-read-btn"
-        onClick={() => markAllReadMutation.mutate()}
-        disabled={markAllReadMutation.isPending}
+        onClick={() => dismissAllMutation.mutate()}
+        disabled={dismissAllMutation.isPending}
       >
-        {markAllReadMutation.isPending ? "Marking..." : "Mark all read"}
+        {dismissAllMutation.isPending ? "Dismissing..." : "Dismiss all"}
       </button>
     </div>
   );
